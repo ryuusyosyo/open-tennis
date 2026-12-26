@@ -2,8 +2,7 @@
 
 > 参考 TennisBear（テニスベア）设计的轻量级纯前端网球排表 Web App，专为球场边手机端高频使用打造。无需登录、打开即用、本地自动持久化，支持一键导出高清紧凑对战图发群。
 
-<!-- 部署完成后将下方链接替换为你的 Cloudflare Pages 地址 -->
-<!-- 👉 **在线体验**：https://open-tennis.pages.dev -->
+👉 **在线体验**：https://open-tennis.pages.dev
 
 ## ✨ 核心亮点
 
