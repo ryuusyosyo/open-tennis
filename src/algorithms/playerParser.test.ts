@@ -108,4 +108,35 @@ describe('playerParser - 批量名单解析', () => {
       { name: 'player99', gender: 'U', seed: 3 },
     ]);
   });
+
+  it('支持纯数字、数字加空格及单纯空格作为分隔符（1张三 2 李四3王五 赵六）', () => {
+    expect(parsePlayerLines('1张三 2 李四3王五 赵六')).toEqual([
+      { name: '张三', gender: 'U' },
+      { name: '李四', gender: 'U' },
+      { name: '王五', gender: 'U' },
+      { name: '赵六', gender: 'U' },
+    ]);
+
+    // 全紧贴纯数字分隔与纯空格分隔
+    expect(parsePlayerLines('1张三2李四3王五4赵六')).toEqual([
+      { name: '张三', gender: 'U' },
+      { name: '李四', gender: 'U' },
+      { name: '王五', gender: 'U' },
+      { name: '赵六', gender: 'U' },
+    ]);
+
+    expect(parsePlayerLines('张三 李四 王五 赵六')).toEqual([
+      { name: '张三', gender: 'U' },
+      { name: '李四', gender: 'U' },
+      { name: '王五', gender: 'U' },
+      { name: '赵六', gender: 'U' },
+    ]);
+
+    // 同行空格 + 性别 + 种子混合
+    expect(parsePlayerLines('1张三 男 #1 2 李四 女 #2 王五')).toEqual([
+      { name: '张三', gender: 'M', seed: 1 },
+      { name: '李四', gender: 'F', seed: 2 },
+      { name: '王五', gender: 'U' },
+    ]);
+  });
 });

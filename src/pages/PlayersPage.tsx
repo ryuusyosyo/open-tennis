@@ -497,7 +497,7 @@ export const PlayersPage: React.FC = () => {
                   批量粘贴导入选手
                 </h2>
                 <p className="text-xs font-semibold text-slate-500">
-                  支持“每行一人”或“直接粘贴带 1. 2. 序号的群接龙名单”
+                  支持换行、空格、纯数字或 1. 2. 群接龙格式自动拆行
                 </p>
               </div>
               <button
@@ -513,13 +513,13 @@ export const PlayersPage: React.FC = () => {
             <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
               <div>
                 <label className="mb-1 block text-xs font-extrabold text-slate-700">
-                  粘贴名单（支持每行一人，或直接粘贴 1. 2. / 1、 / 1） 群接龙，自动识别性别与 #种子）
+                  粘贴名单（支持换行、空格或 1张三 2 李四 / 1.shuo 2.淼 群接龙，自动识别性别与 #种子）
                 </label>
                 <textarea
                   rows={5}
                   value={rawPasteText}
                   onChange={(e) => handlePasteTextChange(e.target.value)}
-                  placeholder={'每行一人：\n张三 男 #1\n李四 女 #2\n\n或直接粘贴群接龙：\n1.shuo 2.淼 3.千里 4.🍊'}
+                  placeholder={'示例：\n1张三 2 李四3王五 赵六\n\n或带性别/种子：\n张三 男 #1\n李四 女 #2'}
                   className="w-full rounded-xl border-2 border-slate-300 bg-slate-50 p-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-court-green focus:bg-white focus:outline-none"
                 />
               </div>
