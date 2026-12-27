@@ -1,5 +1,6 @@
 import React from 'react';
 import { ClipboardList, Hash, Shuffle, Trophy, Users } from 'lucide-react';
+import { useI18n, type TranslationKey } from '../i18n';
 import type { TabKey } from '../types/tournament';
 
 export interface BottomNavProps {
@@ -10,16 +11,16 @@ export interface BottomNavProps {
 
 interface NavItem {
   key: TabKey;
-  label: string;
+  labelKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { key: 'quickDraw', label: '极速排表', icon: Hash },
-  { key: 'players', label: '选手', icon: Users },
-  { key: 'rotation', label: '名单排表', icon: Shuffle },
-  { key: 'tournament', label: '赛制', icon: Trophy },
-  { key: 'orderOfPlay', label: '场地', icon: ClipboardList },
+  { key: 'quickDraw', labelKey: 'nav.quickDraw', icon: Hash },
+  { key: 'players', labelKey: 'nav.players', icon: Users },
+  { key: 'rotation', labelKey: 'nav.rotation', icon: Shuffle },
+  { key: 'tournament', labelKey: 'nav.tournament', icon: Trophy },
+  { key: 'orderOfPlay', labelKey: 'nav.orderOfPlay', icon: ClipboardList },
 ];
 
 export const BottomNav: React.FC<BottomNavProps> = ({
@@ -27,13 +28,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onChange,
   badges,
 }) => {
+  const { t } = useI18n();
+
   return (
     <nav
-      aria-label="主导航"
+      aria-label="Main navigation"
       className="fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-slate-300 shadow-[0_-4px_12px_rgba(15,23,42,0.08)] pb-safe"
     >
       <div className="mx-auto max-w-[430px] grid grid-cols-5">
-        {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ key, labelKey, icon: Icon }) => {
           const isActive = activeTab === key;
           const badgeCount = badges?.[key];
           return (
@@ -65,7 +68,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   isActive ? 'font-extrabold' : 'font-semibold'
                 }`}
               >
-                {label}
+                {t(labelKey)}
               </span>
             </button>
           );

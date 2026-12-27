@@ -1,17 +1,20 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, HelpCircle } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { ConfirmDialogProps } from './componentTypes';
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   title,
   description,
-  confirmLabel = '确认',
-  cancelLabel = '取消',
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,7 +73,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onCancel}
             className="min-h-[46px] rounded-xl border-2 border-slate-300 bg-slate-100 px-4 text-sm font-bold text-slate-800 active:bg-slate-200"
           >
-            {cancelLabel}
+            {cancelLabel ?? t('common.cancel')}
           </button>
           <button
             type="button"
@@ -79,7 +82,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               danger ? 'bg-red-600 hover:bg-red-700' : 'bg-court-green hover:bg-court-greenLight'
             }`}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('common.confirm')}
           </button>
         </div>
       </div>

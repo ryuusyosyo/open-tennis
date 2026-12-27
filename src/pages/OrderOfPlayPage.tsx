@@ -23,6 +23,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ExportCanvasModal } from '../components/ExportCanvasModal';
 import { ScorePickerModal } from '../components/ScorePickerModal';
+import { useI18n } from '../i18n';
 import { useTournamentStore } from '../store/useTournamentStore';
 import type { GameFormat, Match, MatchScore, MatchSource, Player } from '../types/tournament';
 import { buildExportFilename } from '../utils/exportImage';
@@ -72,6 +73,7 @@ function renderTeamPlayers(
 }
 
 export function OrderOfPlayPage() {
+  const { t } = useI18n();
   const {
     state,
     setOrderOfPlaySource,
@@ -364,24 +366,34 @@ export function OrderOfPlayPage() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
-              场地调度
+              {t('orderOfPlay.title')}
             </h1>
             <p className="text-xs font-medium text-slate-500">
-              Order of Play · 自动防同人冲突分配
+              {t('orderOfPlay.idleSummary', {
+                idle: idleCourts.length,
+                playing: state.orderOfPlay.courts.length - idleCourts.length,
+                total: state.orderOfPlay.courts.length,
+              })}
             </p>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
-            {state.orderOfPlay.courts.length - idleCourts.length}/{state.orderOfPlay.courts.length} 场进行中
+          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 tabular-nums">
+            {state.orderOfPlay.courts.length - idleCourts.length}/{state.orderOfPlay.courts.length}
           </span>
         </div>
 
         {/* Source Switcher */}
         <div className="mt-3">
-          <div className="mb-1.5 text-xs font-bold text-slate-600">调度赛程来源</div>
+          <div className="mb-1.5 text-xs font-bold text-slate-600">{t('orderOfPlay.sourceLabel')}</div>
           <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
             {SOURCE_OPTIONS.map((opt) => {
               const active = state.orderOfPlay.activeSource === opt.key;
               const count = pendingCounts[opt.key];
+              const localizedLabel =
+                opt.key === 'rotation'
+                  ? t('orderOfPlay.sourceRotation')
+                  : opt.key === 'league'
+                    ? t('orderOfPlay.sourceLeague')
+                    : t('orderOfPlay.sourceKnockout');
               return (
                 <button
                   key={opt.key}
@@ -393,13 +405,13 @@ export function OrderOfPlayPage() {
                       : 'text-slate-700 hover:bg-white/70'
                   }`}
                 >
-                  <span className="leading-tight">{opt.label}</span>
+                  <span className="leading-tight">{localizedLabel}</span>
                   <span
                     className={`mt-0.5 text-[10px] font-semibold ${
                       active ? 'text-court-ball' : 'text-slate-500'
                     }`}
                   >
-                    待打 {count} 场
+                    {t('orderOfPlay.pendingBadge', { n: count })}
                   </span>
                 </button>
               );
@@ -409,7 +421,7 @@ export function OrderOfPlayPage() {
 
         {/* Court Count Quick Switcher */}
         <div className="mt-3 space-y-1.5">
-          <span className="block text-xs font-bold text-slate-600">可用场地数（1～6 片）</span>
+          <span className="block text-xs font-bold text-slate-600">{t('orderOfPlay.courtCountLabel')}</span>
           <div className="grid grid-cols-6 gap-1.5">
             {[1, 2, 3, 4, 5, 6].map((count) => {
               const active = state.orderOfPlay.courts.length === count;
@@ -424,7 +436,7 @@ export function OrderOfPlayPage() {
                       : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                   }`}
                 >
-                  {count}片
+                  {t('common.courtCountUnit', { n: count })}
                 </button>
               );
             })}
@@ -435,9 +447,9 @@ export function OrderOfPlayPage() {
       {/* Courts List */}
       <section className="space-y-3">
         <div className="flex items-center justify-between px-0.5">
-          <h2 className="text-sm font-extrabold text-slate-900">实时场地状态</h2>
+          <h2 className="text-sm font-extrabold text-slate-900">{t('orderOfPlay.liveCourtsTitle')}</h2>
           <span className="text-xs font-semibold text-slate-500">
-            空闲 {idleCourts.length} 片
+            {t('common.idle')} {idleCourts.length}
           </span>
         </div>
 
@@ -700,10 +712,7 @@ export function OrderOfPlayPage() {
       {/* Share & Data Management (2x2 Grid) */}
       <section className="rounded-2xl border border-slate-300 bg-white p-3.5 shadow-sm">
         <div className="mb-3">
-          <h2 className="text-sm font-extrabold text-slate-900">分享与数据管理</h2>
-          <p className="text-xs text-slate-500">
-            本地自动保存 · 支持高清图发群及 JSON 跨设备迁移
-          </p>
+          <h2 className="text-sm font-extrabold text-slate-900">{t('orderOfPlay.shareBackupTitle')}</h2>
         </div>
 
         <input
@@ -725,8 +734,8 @@ export function OrderOfPlayPage() {
               <ImageIcon className="h-5 w-5" />
             </div>
             <div className="mt-2">
-              <div className="text-sm font-extrabold text-slate-900">导出高清图片</div>
-              <div className="text-[11px] font-medium text-slate-600">发微信/LINE群</div>
+              <div className="text-sm font-extrabold text-slate-900">{t('orderOfPlay.exportImgBtn')}</div>
+              <div className="text-[11px] font-medium text-slate-600">{t('orderOfPlay.exportImgDesc')}</div>
             </div>
           </button>
 
@@ -740,8 +749,8 @@ export function OrderOfPlayPage() {
               <Download className="h-5 w-5" />
             </div>
             <div className="mt-2">
-              <div className="text-sm font-extrabold text-slate-900">导出 JSON 备份</div>
-              <div className="text-[11px] font-medium text-slate-600">完整数据归档</div>
+              <div className="text-sm font-extrabold text-slate-900">{t('orderOfPlay.exportJsonBtn')}</div>
+              <div className="text-[11px] font-medium text-slate-600">{t('orderOfPlay.exportJsonDesc')}</div>
             </div>
           </button>
 
@@ -755,8 +764,8 @@ export function OrderOfPlayPage() {
               <Upload className="h-5 w-5" />
             </div>
             <div className="mt-2">
-              <div className="text-sm font-extrabold text-slate-900">导入 JSON 恢复</div>
-              <div className="text-[11px] font-medium text-slate-600">从备份文件恢复</div>
+              <div className="text-sm font-extrabold text-slate-900">{t('orderOfPlay.importJsonBtn')}</div>
+              <div className="text-[11px] font-medium text-slate-600">{t('orderOfPlay.importJsonDesc')}</div>
             </div>
           </button>
 
@@ -770,8 +779,8 @@ export function OrderOfPlayPage() {
               <RotateCcw className="h-5 w-5" />
             </div>
             <div className="mt-2">
-              <div className="text-sm font-extrabold text-rose-900">清空重开</div>
-              <div className="text-[11px] font-medium text-rose-700">清赛程或全部清空</div>
+              <div className="text-sm font-extrabold text-rose-900">{t('orderOfPlay.resetBtn')}</div>
+              <div className="text-[11px] font-medium text-rose-700">{t('orderOfPlay.resetDesc')}</div>
             </div>
           </button>
         </div>

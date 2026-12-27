@@ -20,10 +20,11 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RosterRotationPosterModal } from '../components/RosterRotationPosterModal';
 import { ScorePickerModal } from '../components/ScorePickerModal';
 import { GenderBadge } from '../components/StatusBadge';
+import { useI18n } from '../i18n';
 import { useTournamentStore } from '../store/useTournamentStore';
 import type { Match, MatchScore } from '../types/tournament';
 import {
-  ALL_GAME_FORMAT_OPTIONS,
+  getAllGameFormatOptions,
   getGameFormatShortLabel,
 } from '../utils/gameFormat';
 
@@ -37,6 +38,8 @@ interface EditingMatchTarget {
 }
 
 export const DoublesRotationPage: React.FC = () => {
+  const { locale, t } = useI18n();
+  const formatOptions = useMemo(() => getAllGameFormatOptions(locale), [locale]);
   const {
     state,
     updateRotationConfig,
@@ -212,7 +215,12 @@ export const DoublesRotationPage: React.FC = () => {
     setKeepUpToRound(0);
     setExpandedRounds([1]);
     setSubTab('rounds');
-    setInfoMsg(`已按当前 ${activePlayerStats.checkedIn} 名已签到选手一次性生成 ${total} 轮对战表`);
+    setInfoMsg(
+      t('rotation.batchGeneratedInfo', {
+        players: activePlayerStats.checkedIn,
+        rounds: total,
+      })
+    );
   };
 
   const handleBatchGenerateClick = () => {
@@ -245,8 +253,16 @@ export const DoublesRotationPage: React.FC = () => {
     setSubTab('rounds');
     setInfoMsg(
       keepUpToRound > 0
-        ? `已保留前 ${keepUpToRound} 轮，按最新 ${activePlayerStats.checkedIn} 名已签到选手重排第 ${startRound}～${effectiveTotal} 轮`
-        : `已按最新 ${activePlayerStats.checkedIn} 名已签到选手重新生成 1～${effectiveTotal} 轮`
+        ? t('rotation.midRegeneratedInfo', {
+            keep: keepUpToRound,
+            players: activePlayerStats.checkedIn,
+            start: startRound,
+            end: effectiveTotal,
+          })
+        : t('rotation.midRegeneratedAllInfo', {
+            players: activePlayerStats.checkedIn,
+            end: effectiveTotal,
+          })
     );
   };
 
@@ -309,10 +325,10 @@ export const DoublesRotationPage: React.FC = () => {
             </span>
             <div className="min-w-0">
               <h1 className="text-base font-extrabold text-slate-900">
-                名单双打乱数表
+                {t('rotation.title')}
               </h1>
               <p className="text-xs font-semibold text-slate-500">
-                按签到名单批量生成 · 支持迟到早退中途重排与出图
+                {t('rotation.subtitle')}
               </p>
             </div>
           </div>
@@ -320,12 +336,12 @@ export const DoublesRotationPage: React.FC = () => {
 
         {/* Mode toggle */}
         <div className="space-y-1.5">
-          <div className="text-xs font-extrabold text-slate-700">配对模式</div>
+          <div className="text-xs font-extrabold text-slate-700">{t('rotation.modeLabel')}</div>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                { value: 'free', label: '自由组合' },
-                { value: 'mixed', label: '混双优先' },
+                { value: 'free', label: t('rotation.modeFree') },
+                { value: 'mixed', label: t('rotation.modeMixed') },
               ] as const
             ).map((opt) => {
               const active = config.mode === opt.value;
@@ -350,7 +366,7 @@ export const DoublesRotationPage: React.FC = () => {
         {/* Court count & Game format */}
         <div className="grid grid-cols-1 gap-3">
           <div className="space-y-1.5">
-            <div className="text-xs font-extrabold text-slate-700">使用场地数</div>
+            <div className="text-xs font-extrabold text-slate-700">{t('rotation.courtLabel')}</div>
             <div className="grid grid-cols-6 gap-1.5">
               {[1, 2, 3, 4, 5, 6].map((count) => {
                 const active = config.courtCount === count;
@@ -365,7 +381,7 @@ export const DoublesRotationPage: React.FC = () => {
                         : 'border-slate-300 bg-slate-50 text-slate-800 active:bg-slate-200'
                     }`}
                   >
-                    {count}片
+                    {t('common.courtCountUnit', { n: count })}
                   </button>
                 );
               })}
@@ -373,9 +389,9 @@ export const DoublesRotationPage: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-xs font-extrabold text-slate-700">比赛局数</div>
+            <div className="text-xs font-extrabold text-slate-700">{t('rotation.formatLabel')}</div>
             <div className="grid grid-cols-2 gap-2">
-              {ALL_GAME_FORMAT_OPTIONS.map((opt) => {
+              {formatOptions.map((opt) => {
                 const active = config.gameFormat === opt.value;
                 return (
                   <button
@@ -407,8 +423,8 @@ export const DoublesRotationPage: React.FC = () => {
           {/* 指定生成轮数 */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-slate-700">指定生成轮数</span>
-              <span className="text-[11px] font-bold text-slate-500">1～24 轮</span>
+              <span className="text-xs font-extrabold text-slate-700">{t('rotation.roundCountLabel')}</span>
+              <span className="text-[11px] font-bold text-slate-500">{t('rotation.roundRangeHint')}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -457,7 +473,7 @@ export const DoublesRotationPage: React.FC = () => {
                         : 'border-slate-300 bg-slate-50 text-slate-700 active:bg-slate-200'
                     }`}
                   >
-                    {r}轮
+                    {t('common.roundCountUnit', { n: r })}
                   </button>
                 );
               })}
@@ -470,15 +486,22 @@ export const DoublesRotationPage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <Users className="h-4 w-4 text-court-green" />
             <span>
-              已签到 <strong className="text-court-green">{activePlayerStats.checkedIn}</strong> 人
+              <strong className="text-court-green">
+                {t('rotation.checkedInHint', { n: activePlayerStats.checkedIn })}
+              </strong>
               {activePlayerStats.late > 0 && (
-                <span className="text-amber-700"> · 迟到 {activePlayerStats.late} 人</span>
+                <span className="text-amber-700">
+                  {t('rotation.lateHint', { n: activePlayerStats.late })}
+                </span>
               )}
             </span>
           </div>
           {config.mode === 'mixed' && (
             <span className="text-slate-600">
-              男 {activePlayerStats.males} / 女 {activePlayerStats.females}
+              {t('players.genderStats', {
+                m: activePlayerStats.males,
+                f: activePlayerStats.females,
+              })}
             </span>
           )}
         </div>
@@ -505,7 +528,9 @@ export const DoublesRotationPage: React.FC = () => {
             className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-court-green px-3 text-sm font-extrabold text-white shadow-sm active:bg-court-greenLight"
           >
             <Sparkles className="h-4 w-4" />
-            {rounds.length > 0 ? `重新生成 ${targetRounds} 轮` : `一键生成 ${targetRounds} 轮`}
+            {rounds.length > 0
+              ? t('rotation.regenerateBatch', { n: targetRounds })
+              : t('rotation.generateBatch', { n: targetRounds })}
           </button>
           {rounds.length > 0 && (
             <button
@@ -514,7 +539,7 @@ export const DoublesRotationPage: React.FC = () => {
               className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-court-ball px-3.5 text-xs font-black text-slate-950 shadow-sm active:bg-lime-300"
             >
               <ImageIcon className="h-4 w-4" />
-              一键生成图片
+              {t('rotation.exportImgBtn')}
             </button>
           )}
         </div>
@@ -530,22 +555,26 @@ export const DoublesRotationPage: React.FC = () => {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-slate-900">
-                迟到 / 早退 · 中途按最新名单重排
+                {t('rotation.midTitle')}
               </span>
               {rosterDiffSummary && (
                 <span className="rounded-md bg-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-950">
-                  人员已变动
+                  {t('rotation.midChangedBadge')}
                 </span>
               )}
             </div>
             <p className="text-[11px] font-semibold text-slate-600 leading-relaxed">
               {rosterDiffSummary
-                ? `检测到签到名单变动（+${rosterDiffSummary.addedCount} 新到 / -${rosterDiffSummary.removedCount} 离开），保留前序轮次及比分，从下一轮起按最新 ${activePlayerStats.checkedIn} 人重排。`
-                : '若有人迟到签到或早退标缺席，可保留已打/正在进行的轮次，仅重排后续轮次。'}
+                ? t('rotation.midChangedDesc', {
+                    added: rosterDiffSummary.addedCount,
+                    removed: rosterDiffSummary.removedCount,
+                    n: activePlayerStats.checkedIn,
+                  })
+                : t('rotation.midDefaultDesc')}
             </p>
             <div className="flex items-center gap-2">
               <label className="shrink-0 text-xs font-bold text-slate-700" htmlFor="keep-round-select">
-                当前进行至
+                {t('rotation.midKeepLabel')}
               </label>
               <select
                 id="keep-round-select"
@@ -554,10 +583,10 @@ export const DoublesRotationPage: React.FC = () => {
                 onChange={(e) => setKeepUpToRound(Number(e.target.value))}
                 className="min-h-[44px] min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-white px-2.5 text-xs font-extrabold text-slate-900"
               >
-                <option value={0}>未开打（全部重排）</option>
+                <option value={0}>{t('rotation.midKeepNone')}</option>
                 {orderedRounds.map((r) => (
                   <option key={r.roundNumber} value={r.roundNumber}>
-                    第 {r.roundNumber} 轮（保留 R1～R{r.roundNumber}）
+                    {t('rotation.midKeepRound', { n: r.roundNumber })}
                   </option>
                 ))}
               </select>
@@ -568,7 +597,10 @@ export const DoublesRotationPage: React.FC = () => {
               className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-court-blue px-3 text-xs font-extrabold text-white shadow-sm active:opacity-90"
             >
               <RefreshCw className="h-4 w-4" />
-              从第 {keepUpToRound + 1} 轮起按最新人员重排（至第 {Math.max(targetRounds, keepUpToRound + 1)} 轮）
+              {t('rotation.midRegenerateBtn', {
+                start: keepUpToRound + 1,
+                end: Math.max(targetRounds, keepUpToRound + 1),
+              })}
             </button>
           </div>
         )}
@@ -582,7 +614,7 @@ export const DoublesRotationPage: React.FC = () => {
               className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border-2 border-slate-300 bg-white px-2 text-xs font-extrabold text-slate-800 active:bg-slate-100"
             >
               <Plus className="h-3.5 w-3.5" />
-              追加1轮
+              {t('rotation.appendOne')}
             </button>
             <button
               type="button"
@@ -590,7 +622,7 @@ export const DoublesRotationPage: React.FC = () => {
               className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border-2 border-slate-300 bg-white px-2 text-xs font-extrabold text-slate-800 active:bg-slate-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              撤销末轮
+              {t('rotation.undoLast')}
             </button>
             <button
               type="button"
@@ -598,7 +630,7 @@ export const DoublesRotationPage: React.FC = () => {
               className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border-2 border-red-200 bg-red-50 px-2 text-xs font-extrabold text-red-700 active:bg-red-100"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              清空轮次
+              {t('rotation.clearRounds')}
             </button>
           </div>
         )}
@@ -616,7 +648,7 @@ export const DoublesRotationPage: React.FC = () => {
           }`}
         >
           <Shuffle className="h-4 w-4" />
-          轮次对阵 ({rounds.length})
+          {t('rotation.tabRounds', { n: rounds.length })}
         </button>
         <button
           type="button"
@@ -628,7 +660,7 @@ export const DoublesRotationPage: React.FC = () => {
           }`}
         >
           <BarChart3 className="h-4 w-4" />
-          个人战绩榜
+          {t('rotation.tabStandings')}
         </button>
       </div>
 
@@ -638,10 +670,10 @@ export const DoublesRotationPage: React.FC = () => {
           {orderedRounds.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white px-4 py-10 text-center">
               <p className="text-base font-extrabold text-slate-800">
-                尚未生成名单乱数表
+                {t('rotation.emptyTitle')}
               </p>
               <p className="mt-1 text-xs font-medium text-slate-500">
-                先在「选手」页导入或签到至少 4 人，再点击上方「一键生成 {targetRounds} 轮」
+                {t('rotation.emptyHint', { n: targetRounds })}
               </p>
             </div>
           ) : (
@@ -665,7 +697,7 @@ export const DoublesRotationPage: React.FC = () => {
                     >
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <span className="rounded-lg bg-court-green px-2.5 py-1 text-xs font-extrabold text-white">
-                          第 {round.roundNumber} 轮
+                          {t('common.roundLabel', { n: round.roundNumber })}
                         </span>
                         <span
                           className={`rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums ${
@@ -675,11 +707,11 @@ export const DoublesRotationPage: React.FC = () => {
                               : 'border-slate-300 bg-white text-slate-700'
                           }`}
                         >
-                          {completedCount}/{round.matches.length} 完赛
+                          {completedCount}/{round.matches.length} {t('common.completed')}
                         </span>
                         {round.restingPlayerIds.length > 0 && (
                           <span className="text-xs font-bold text-amber-800">
-                            轮空 {round.restingPlayerIds.length} 人
+                            {t('rotation.restingCount', { n: round.restingPlayerIds.length })}
                           </span>
                         )}
                       </div>
@@ -812,7 +844,7 @@ export const DoublesRotationPage: React.FC = () => {
                                         </span>
                                         {score.winner === 'draw' && (
                                           <span className="mt-1 rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                                            平局
+                                            {t('common.draw')}
                                           </span>
                                         )}
                                         {score.tiebreakA !== undefined &&
@@ -822,16 +854,16 @@ export const DoublesRotationPage: React.FC = () => {
                                             </span>
                                           )}
                                         <span className="mt-1.5 text-[10px] font-bold text-slate-300">
-                                          点击修改
+                                          {t('rotation.scoreTapToEdit')}
                                         </span>
                                       </>
                                     ) : (
                                       <>
                                         <span className="text-sm font-extrabold">
-                                          录分
+                                          {t('rotation.scoreRecord')}
                                         </span>
                                         <span className="mt-0.5 text-[10px] font-bold text-emerald-800">
-                                          {getGameFormatShortLabel(config.gameFormat)}
+                                          {getGameFormatShortLabel(config.gameFormat, locale)}
                                         </span>
                                       </>
                                     )}
@@ -855,26 +887,26 @@ export const DoublesRotationPage: React.FC = () => {
       {subTab === 'standings' && (
         <section className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-sm">
           <div className="border-b border-slate-200 bg-slate-900 px-3.5 py-2.5 text-white">
-            <h2 className="text-sm font-extrabold">个人实时战绩榜</h2>
+            <h2 className="text-sm font-extrabold">{t('rotation.standingsTitle')}</h2>
             <p className="text-[11px] font-semibold text-slate-300">
-              统计全部已完赛场次 · 缺席选手保留战绩
+              {t('rotation.standingsSubtitle')}
             </p>
           </div>
 
           {standings.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm font-bold text-slate-500">
-              暂无战绩数据，生成轮次并录入比分后自动统计
+              {t('rotation.standingsEmpty')}
             </div>
           ) : (
             <table className="w-full table-fixed border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-300 bg-slate-100 text-[11px] font-extrabold text-slate-700">
                   <th className="w-9 py-2.5 pl-2.5 text-center">#</th>
-                  <th className="py-2.5 px-1.5">选手</th>
-                  <th className="w-14 py-2.5 px-1 text-center">胜-平-负</th>
-                  <th className="w-14 py-2.5 px-1 text-center">局分</th>
-                  <th className="w-11 py-2.5 px-1 text-center">净胜</th>
-                  <th className="w-12 py-2.5 pr-2.5 text-right">胜率</th>
+                  <th className="py-2.5 px-1.5">{t('rotation.colPlayer')}</th>
+                  <th className="w-14 py-2.5 px-1 text-center">{t('rotation.colWDL')}</th>
+                  <th className="w-14 py-2.5 px-1 text-center">{t('rotation.colGames')}</th>
+                  <th className="w-11 py-2.5 px-1 text-center">{t('rotation.colDiff')}</th>
+                  <th className="w-12 py-2.5 pr-2.5 text-right">{t('rotation.colWinRate')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-xs">

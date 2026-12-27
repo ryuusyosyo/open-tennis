@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Equal, Minus, Plus, RotateCcw, Trophy, X } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { GameFormat, MatchScore } from '../types/tournament';
 import { getGameFormatFullLabel, getGameFormatOption } from '../utils/gameFormat';
 import type { ScorePickerModalProps } from './componentTypes';
@@ -114,6 +115,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
   onClear,
   onClose,
 }) => {
+  const { locale, t } = useI18n();
   const [gamesA, setGamesA] = useState<number>(0);
   const [gamesB, setGamesB] = useState<number>(0);
   const [walkoverWinner, setWalkoverWinner] = useState<'A' | 'B' | null>(null);
@@ -258,13 +260,13 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
               {title}
             </h3>
             <p className="text-xs font-semibold text-slate-500">
-              {getGameFormatFullLabel(gameFormat)}
+              {getGameFormatFullLabel(gameFormat, locale)}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭"
+            aria-label={t('common.close')}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 active:bg-slate-200"
           >
             <X className="h-5 w-5" />
@@ -285,14 +287,14 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                       : 'bg-slate-800'
                 }`}
               >
-                <div className="text-[11px] font-bold text-slate-300">左方 (A)</div>
+                <div className="text-[11px] font-bold text-slate-300">{t('scoreModal.sideA')}</div>
                 <div className="mt-0.5 line-clamp-2 text-sm font-extrabold leading-tight break-words">
                   {teamALabel}
                 </div>
                 {winner === 'A' && (
                   <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-court-ball px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
                     <Trophy className="h-3 w-3" />
-                    {walkoverWinner === 'A' ? 'WO 胜' : '胜'}
+                    {walkoverWinner === 'A' ? t('common.woWin') : t('common.win')}
                   </div>
                 )}
               </div>
@@ -312,7 +314,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                 {winner === 'draw' && (
                   <div className="mt-1 inline-flex items-center gap-0.5 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-slate-950">
                     <Equal className="h-3 w-3" />
-                    平局
+                    {t('common.draw')}
                   </div>
                 )}
                 {isSixGameTiebreak && useTiebreak && (
@@ -331,14 +333,14 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                       : 'bg-slate-800'
                 }`}
               >
-                <div className="text-[11px] font-bold text-slate-300">右方 (B)</div>
+                <div className="text-[11px] font-bold text-slate-300">{t('scoreModal.sideB')}</div>
                 <div className="mt-0.5 line-clamp-2 text-sm font-extrabold leading-tight break-words">
                   {teamBLabel}
                 </div>
                 {winner === 'B' && (
                   <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-court-ball px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
                     <Trophy className="h-3 w-3" />
-                    {walkoverWinner === 'B' ? 'WO 胜' : '胜'}
+                    {walkoverWinner === 'B' ? t('common.woWin') : t('common.win')}
                   </div>
                 )}
               </div>
@@ -350,7 +352,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="text-xs font-extrabold text-court-green">
-                  左方胜快捷比分
+                  {t('scoreModal.quickA')}
                 </span>
                 <span className="truncate max-w-[180px] text-xs font-semibold text-slate-500">
                   {teamALabel}
@@ -380,7 +382,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="text-xs font-extrabold text-court-blue">
-                  右方胜快捷比分
+                  {t('scoreModal.quickB')}
                 </span>
                 <span className="truncate max-w-[180px] text-xs font-semibold text-slate-500">
                   {teamBLabel}
@@ -412,10 +414,10 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-xs font-extrabold text-amber-800">
-                    平局快捷比分
+                    {t('scoreModal.quickDraw')}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500">
-                    握手言和 / 时间到平分
+                    {t('scoreModal.quickDrawHint')}
                   </span>
                 </div>
                 <div
@@ -436,7 +438,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                             : 'border-amber-300 bg-amber-50 text-amber-950 active:bg-amber-100'
                         }`}
                       >
-                        {p.a}-{p.b}（平局）
+                        {t('scoreModal.drawOption', { a: p.a, b: p.b })}
                       </button>
                     );
                   })}
@@ -450,7 +452,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
             <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold text-amber-950">
-                  抢七小分（可选）
+                  {t('scoreModal.tiebreakLabel')}
                 </span>
                 <button
                   type="button"
@@ -468,7 +470,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                       : 'border-amber-400 bg-white text-amber-900'
                   }`}
                 >
-                  {useTiebreak ? '已开启抢七小分' : '+ 记录抢七小分'}
+                  {useTiebreak ? t('scoreModal.tiebreakOn') : t('scoreModal.tiebreakAdd')}
                 </button>
               </div>
               {useTiebreak && (
@@ -524,11 +526,11 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
           <div className="rounded-xl border border-slate-300 bg-slate-50 p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-extrabold text-slate-700">
-                自定义局分微调
+                {t('scoreModal.customLabel')}
               </span>
               {allowDraw && (
                 <span className="text-[11px] font-semibold text-slate-500">
-                  支持输入平分（如 2-2、3-3）
+                  {t('scoreModal.customDrawHint')}
                 </span>
               )}
             </div>
@@ -537,13 +539,13 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => adjustGames('A', -1)}
-                  aria-label="左方局分减一"
+                  aria-label="Side A -1"
                   className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-900 active:bg-slate-200"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
                 <div className="text-center">
-                  <div className="text-[10px] font-bold text-slate-500">左方</div>
+                  <div className="text-[10px] font-bold text-slate-500">{t('scoreModal.leftShort')}</div>
                   <div className="text-lg font-black tabular-nums text-slate-900 leading-tight">
                     {gamesA}
                   </div>
@@ -551,7 +553,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => adjustGames('A', 1)}
-                  aria-label="左方局分加一"
+                  aria-label="Side A +1"
                   className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-900 active:bg-slate-200"
                 >
                   <Plus className="h-4 w-4" />
@@ -562,13 +564,13 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => adjustGames('B', -1)}
-                  aria-label="右方局分减一"
+                  aria-label="Side B -1"
                   className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-900 active:bg-slate-200"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
                 <div className="text-center">
-                  <div className="text-[10px] font-bold text-slate-500">右方</div>
+                  <div className="text-[10px] font-bold text-slate-500">{t('scoreModal.rightShort')}</div>
                   <div className="text-lg font-black tabular-nums text-slate-900 leading-tight">
                     {gamesB}
                   </div>
@@ -576,7 +578,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => adjustGames('B', 1)}
-                  aria-label="右方局分加一"
+                  aria-label="Side B +1"
                   className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-900 active:bg-slate-200"
                 >
                   <Plus className="h-4 w-4" />
@@ -597,7 +599,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                     : 'border-purple-300 bg-purple-50 text-purple-900 active:bg-purple-100'
                 }`}
               >
-                左方 WO 胜
+                {t('scoreModal.woLeft')}
               </button>
               <button
                 type="button"
@@ -608,7 +610,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                     : 'border-purple-300 bg-purple-50 text-purple-900 active:bg-purple-100'
                 }`}
               >
-                右方 WO 胜
+                {t('scoreModal.woRight')}
               </button>
             </div>
           )}
@@ -616,8 +618,8 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
           {!canSave && (
             <p className="text-center text-xs font-bold text-amber-800">
               {allowDraw
-                ? '请选择快捷比分或调整局分（0-0 不可保存）'
-                : '淘汰赛需分出胜负，双方局分不可相同'}
+                ? t('scoreModal.invalidDrawAllowed')
+                : t('scoreModal.invalidNoDraw')}
             </p>
           )}
         </div>
@@ -635,7 +637,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                 className="flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-red-300 bg-red-50 px-3 text-sm font-bold text-red-700 active:bg-red-100"
               >
                 <RotateCcw className="h-4 w-4" />
-                清空
+                {t('common.clear')}
               </button>
             )}
             <button
@@ -643,7 +645,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
               onClick={onClose}
               className="min-h-[48px] flex-1 rounded-xl border-2 border-slate-300 bg-slate-100 px-3 text-sm font-bold text-slate-800 active:bg-slate-200"
             >
-              取消
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -655,7 +657,7 @@ export const ScorePickerModal: React.FC<ScorePickerModalProps> = ({
                   : 'cursor-not-allowed bg-slate-300 text-slate-500'
               }`}
             >
-              确认保存
+              {t('common.confirmSave')}
             </button>
           </div>
         </div>

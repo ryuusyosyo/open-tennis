@@ -9,6 +9,7 @@ import {
   Rows3,
   X,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { QuickDrawMatch, QuickDrawResult, QuickDrawRound } from '../types/tournament';
 import {
   buildExportFilename,
@@ -45,6 +46,7 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
   title,
   date,
 }) => {
+  const { locale, t } = useI18n();
   const { config, effectiveCourts, rounds, minPlayed, maxPlayed, maxConsecutiveRest } =
     result;
   const hasAnyResting = useMemo(
@@ -100,47 +102,51 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
     try {
       const dataUrl = await exportElementToPngDataUrl(captureRef.current);
       setImageDataUrl(dataUrl);
-      setStatusMsg('高清紧凑图已生成，点击下方保存或直接长按图片转发微信/LINE群');
+      setStatusMsg(t('quickDraw.posterReadyMsg'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : '生成图片失败，请重试');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to generate PNG');
     } finally {
       setIsGenerating(false);
     }
-  }, []);
+  }, [t]);
 
-  // 打开弹窗或切换单/双栏布局后自动渲染高清 PNG，省去多余点击
+  // 打开弹窗或切换单/双栏布局/语言后自动渲染高清 PNG，省去多余点击
   useEffect(() => {
     if (!open) return;
     const timer = window.setTimeout(() => {
       void generateImage();
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [open, twoColLayout, result, generateImage]);
+  }, [open, twoColLayout, locale, result, generateImage]);
 
   if (!open) return null;
 
-  const matchTypeLabel = config.matchType === 'doubles' ? '双打' : '单打';
+  const matchTypeLabel =
+    config.matchType === 'doubles'
+      ? t('quickDraw.doublesLabel')
+      : t('quickDraw.singlesLabel');
   const playedRangeText =
-    minPlayed === maxPlayed ? `${minPlayed}场` : `${minPlayed}～${maxPlayed}场`;
-  const restStreakText =
-    !hasAnyResting
-      ? '全员无轮空'
-      : maxConsecutiveRest <= 1
-        ? '无连休'
-        : `最多连休${maxConsecutiveRest}轮`;
+    minPlayed === maxPlayed
+      ? t('quickDraw.playedExact', { n: minPlayed })
+      : t('quickDraw.playedBetween', { min: minPlayed, max: maxPlayed });
+  const restStreakText = !hasAnyResting
+    ? t('quickDraw.noRestingAll')
+    : maxConsecutiveRest <= 1
+      ? t('quickDraw.zeroConsecutiveRest')
+      : t('quickDraw.maxConsecutiveRest', { n: maxConsecutiveRest });
 
   const handleDownload = () => {
     if (!imageDataUrl) return;
     const filename = buildExportFilename(
-      title || '网球乱数表',
-      `${matchTypeLabel}-${config.playerCount}人-${effectiveCourts}场-${rounds.length}轮`,
+      title || 'OpenTennis',
+      `${matchTypeLabel}-${config.playerCount}P-${effectiveCourts}C-${rounds.length}R`,
       'png'
     );
     try {
       downloadDataUrl(imageDataUrl, filename);
-      setStatusMsg('已触发 PNG 下载，手机端也可直接长按图片保存转发');
+      setStatusMsg(t('quickDraw.posterDownloadedMsg'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : '触发下载失败，请长按图片保存');
+      setErrorMsg(err instanceof Error ? err.message : 'Download failed');
     }
   };
 
@@ -154,15 +160,15 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
             isSingleColLarge ? 'text-[13px]' : 'text-[11px]'
           }`}
         >
-          <th className="py-2 px-1.5 border border-slate-700 w-12">轮</th>
+          <th className="py-2 px-1.5 border border-slate-700 w-12">{t('quickDraw.colRound')}</th>
           {Array.from({ length: effectiveCourts }, (_, i) => (
             <th key={i} className="py-2 px-1.5 border border-slate-700">
-              {i + 1}号场
+              {t('common.courtN', { n: i + 1 })}
             </th>
           ))}
           {hasAnyResting && (
             <th className="py-2 px-2 border border-slate-700 bg-amber-900/90 text-amber-100">
-              轮空
+              {t('quickDraw.colRest')}
             </th>
           )}
         </tr>
@@ -236,17 +242,19 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
           <div className="bg-[#0F4C3A] text-white px-4 py-2.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-block rounded bg-[#BEF264] px-1.5 py-0.5 text-[11px] font-black text-slate-950">
-                  {matchTypeLabel}乱数表
+                <span className="inline-block rounded bg-[#BEF264] px-1.5 py-0.5 text-[11px] font-black text-slate-950 shrink-0">
+                  {t('quickDraw.posterBadge', { type: matchTypeLabel })}
                 </span>
                 <span className="text-[15px] font-black tracking-tight truncate">
-                  {title || '网球对战表'}
+                  {title || t('app.defaultTitle')}
                 </span>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className="rounded-md bg-white/15 px-2 py-0.5 text-[12px] font-extrabold text-lime-200 tabular-nums">
-                {config.playerCount}人 · {effectiveCourts}片场 · {rounds.length}轮
+                {t('common.playerCountUnit', { n: config.playerCount })} ·{' '}
+                {t('common.courtCountUnit', { n: effectiveCourts })} ·{' '}
+                {t('common.roundCountUnit', { n: rounds.length })}
               </span>
               <span className="text-[11px] font-bold text-emerald-100 tabular-nums">
                 {date}
@@ -269,9 +277,12 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
           {/* 单行紧凑注脚 */}
           <div className="px-4 py-1.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600">
             <span>
-              均衡统计：每人出场 {playedRangeText} · {restStreakText}
+              {t('quickDraw.posterFooterLeft', {
+                range: playedRangeText,
+                rest: restStreakText,
+              })}
             </span>
-            <span>编号 1～{config.playerCount} 对照本场号签 · OpenTennis</span>
+            <span>{t('quickDraw.posterFooterRight', { n: config.playerCount })}</span>
           </div>
         </div>
       </div>
@@ -288,17 +299,22 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
             </span>
             <div className="min-w-0">
               <h2 className="text-base font-extrabold text-slate-900 truncate">
-                紧凑对战表图片
+                {t('quickDraw.posterModalTitle')}
               </h2>
               <p className="text-xs font-semibold text-slate-500">
-                {matchTypeLabel} · {config.playerCount}人 · {effectiveCourts}片场 · {rounds.length}轮
+                {t('quickDraw.summaryLine', {
+                  type: matchTypeLabel,
+                  players: config.playerCount,
+                  courts: effectiveCourts,
+                  rounds: rounds.length,
+                })}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭导出弹窗"
+            aria-label={t('common.close')}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700"
           >
             <X className="h-5 w-5" />
@@ -308,7 +324,9 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
           {canUseTwoCol && (
             <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <span className="text-xs font-extrabold text-slate-700">图片排版</span>
+              <span className="text-xs font-extrabold text-slate-700">
+                {t('quickDraw.posterLayoutLabel')}
+              </span>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -320,7 +338,7 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
                   }`}
                 >
                   <Rows3 className="h-3.5 w-3.5" />
-                  单栏大字
+                  {t('quickDraw.layoutSingle')}
                 </button>
                 <button
                   type="button"
@@ -332,7 +350,7 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
                   }`}
                 >
                   <Columns2 className="h-3.5 w-3.5" />
-                  双栏更短
+                  {t('quickDraw.layoutDouble')}
                 </button>
               </div>
             </div>
@@ -356,12 +374,17 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
             {isGenerating || !imageDataUrl ? (
               <div className="flex flex-col items-center gap-2 py-10 text-slate-600">
                 <Loader2 className="h-6 w-6 animate-spin text-court-green" />
-                <span className="text-xs font-bold">正在生成 2x 高清紧凑对战表…</span>
+                <span className="text-xs font-bold">{t('quickDraw.posterGenerating')}</span>
               </div>
             ) : (
               <img
                 src={imageDataUrl}
-                alt={`${matchTypeLabel}乱数表 ${config.playerCount}人 ${effectiveCourts}片场 ${rounds.length}轮`}
+                alt={t('quickDraw.summaryLine', {
+                  type: matchTypeLabel,
+                  players: config.playerCount,
+                  courts: effectiveCourts,
+                  rounds: rounds.length,
+                })}
                 className="w-full h-auto rounded-lg shadow-sm select-all"
               />
             )}
@@ -375,7 +398,7 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
               onClick={onClose}
               className="min-h-[48px] rounded-xl border-2 border-slate-300 bg-slate-100 text-sm font-bold text-slate-800"
             >
-              返回排表
+              {t('quickDraw.backToDraw')}
             </button>
             <button
               type="button"
@@ -388,7 +411,7 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
               }`}
             >
               <Download className="h-4 w-4" />
-              保存高清 PNG
+              {t('quickDraw.savePng')}
             </button>
           </div>
         </div>

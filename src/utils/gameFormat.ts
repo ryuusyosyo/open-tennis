@@ -1,3 +1,4 @@
+import { translate, type Locale } from '../i18n';
 import type { GameFormat } from '../types/tournament';
 
 export interface GameFormatOption {
@@ -9,51 +10,52 @@ export interface GameFormatOption {
   woGames: number;
 }
 
-export const ALL_GAME_FORMAT_OPTIONS: GameFormatOption[] = [
-  {
-    value: '4_fixed',
-    shortLabel: '4局消化',
-    desc: '每人1发球局·可平',
-    fullLabel: '4局消化（只打4局·每人1发球局·可平局）',
-    woGames: 4,
-  },
-  {
-    value: 3,
-    shortLabel: '3局先胜',
-    desc: '先拿3局结束',
-    fullLabel: '3局先胜（先拿3局结束）',
-    woGames: 3,
-  },
-  {
-    value: 4,
-    shortLabel: '4局先胜',
-    desc: '无占先·可平',
-    fullLabel: '4局先胜（无占先·支持平局）',
-    woGames: 4,
-  },
-  {
-    value: 6,
-    shortLabel: '6局先胜',
-    desc: '传统6局制',
-    fullLabel: '6局先胜（传统6局制）',
-    woGames: 6,
-  },
+const FORMAT_VALUES: { value: GameFormat; woGames: number }[] = [
+  { value: '4_fixed', woGames: 4 },
+  { value: 3, woGames: 3 },
+  { value: 4, woGames: 4 },
+  { value: 6, woGames: 6 },
 ];
 
+export function getAllGameFormatOptions(locale: Locale = 'zh'): GameFormatOption[] {
+  return FORMAT_VALUES.map(({ value, woGames }) => {
+    const k = String(value) as '4_fixed' | '3' | '4' | '6';
+    return {
+      value,
+      shortLabel: translate(locale, `formats.${k}_short`),
+      desc: translate(locale, `formats.${k}_desc`),
+      fullLabel: translate(locale, `formats.${k}_full`),
+      woGames,
+    };
+  });
+}
+
+export function getKnockoutGameFormatOptions(locale: Locale = 'zh'): GameFormatOption[] {
+  return getAllGameFormatOptions(locale).filter((opt) => opt.value !== '4_fixed');
+}
+
+export const ALL_GAME_FORMAT_OPTIONS: GameFormatOption[] = getAllGameFormatOptions('zh');
 export const KNOCKOUT_GAME_FORMAT_OPTIONS: GameFormatOption[] =
-  ALL_GAME_FORMAT_OPTIONS.filter((opt) => opt.value !== '4_fixed');
+  getKnockoutGameFormatOptions('zh');
 
-export function getGameFormatOption(format: GameFormat): GameFormatOption {
-  return (
-    ALL_GAME_FORMAT_OPTIONS.find((opt) => opt.value === format) ??
-    ALL_GAME_FORMAT_OPTIONS[2]
-  );
+export function getGameFormatOption(
+  format: GameFormat,
+  locale: Locale = 'zh'
+): GameFormatOption {
+  const list = getAllGameFormatOptions(locale);
+  return list.find((opt) => opt.value === format) ?? list[2];
 }
 
-export function getGameFormatShortLabel(format: GameFormat): string {
-  return getGameFormatOption(format).shortLabel;
+export function getGameFormatShortLabel(
+  format: GameFormat,
+  locale: Locale = 'zh'
+): string {
+  return getGameFormatOption(format, locale).shortLabel;
 }
 
-export function getGameFormatFullLabel(format: GameFormat): string {
-  return getGameFormatOption(format).fullLabel;
+export function getGameFormatFullLabel(
+  format: GameFormat,
+  locale: Locale = 'zh'
+): string {
+  return getGameFormatOption(format, locale).fullLabel;
 }

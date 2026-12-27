@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n, type TranslationKey } from '../i18n';
 import type { CheckInStatus, Gender, LeagueStandingRow } from '../types/tournament';
 
 export interface CheckInStatusBadgeProps {
@@ -8,20 +9,20 @@ export interface CheckInStatusBadgeProps {
 
 const CHECK_IN_CONFIG: Record<
   CheckInStatus,
-  { label: string; className: string; dotClass: string }
+  { labelKey: TranslationKey; className: string; dotClass: string }
 > = {
   checked_in: {
-    label: '已签到',
+    labelKey: 'status.checked_in',
     className: 'bg-emerald-100 text-emerald-900 border-emerald-400',
     dotClass: 'bg-emerald-600',
   },
   late: {
-    label: '迟到',
+    labelKey: 'status.late',
     className: 'bg-amber-100 text-amber-950 border-amber-400',
     dotClass: 'bg-amber-500',
   },
   absent: {
-    label: '缺席',
+    labelKey: 'status.absent',
     className: 'bg-slate-200 text-slate-600 border-slate-400',
     dotClass: 'bg-slate-500',
   },
@@ -31,6 +32,7 @@ export const CheckInStatusBadge: React.FC<CheckInStatusBadgeProps> = ({
   status,
   compact = false,
 }) => {
+  const { t } = useI18n();
   const cfg = CHECK_IN_CONFIG[status];
   return (
     <span
@@ -39,7 +41,7 @@ export const CheckInStatusBadge: React.FC<CheckInStatusBadgeProps> = ({
       } ${cfg.className}`}
     >
       <span className={`h-2 w-2 rounded-full shrink-0 ${cfg.dotClass}`} />
-      {cfg.label}
+      {t(cfg.labelKey)}
     </span>
   );
 };
@@ -49,17 +51,17 @@ export interface GenderBadgeProps {
   compact?: boolean;
 }
 
-const GENDER_CONFIG: Record<Gender, { label: string; className: string }> = {
+const GENDER_CONFIG: Record<Gender, { labelKey: TranslationKey; className: string }> = {
   M: {
-    label: '男',
+    labelKey: 'status.genderM',
     className: 'bg-blue-100 text-blue-900 border-blue-300',
   },
   F: {
-    label: '女',
+    labelKey: 'status.genderF',
     className: 'bg-rose-100 text-rose-900 border-rose-300',
   },
   U: {
-    label: '未设',
+    labelKey: 'status.genderU',
     className: 'bg-slate-100 text-slate-600 border-slate-300',
   },
 };
@@ -68,6 +70,7 @@ export const GenderBadge: React.FC<GenderBadgeProps> = ({
   gender,
   compact = false,
 }) => {
+  const { t } = useI18n();
   const cfg = GENDER_CONFIG[gender];
   return (
     <span
@@ -75,7 +78,7 @@ export const GenderBadge: React.FC<GenderBadgeProps> = ({
         compact ? 'px-1.5 py-0.5 text-[11px] leading-none' : 'px-2 py-0.5 text-xs'
       } ${cfg.className}`}
     >
-      {cfg.label}
+      {t(cfg.labelKey)}
     </span>
   );
 };
@@ -123,29 +126,30 @@ export interface TieBreakBadgeProps {
 
 const TIE_BREAK_CONFIG: Record<
   NonNullable<LeagueStandingRow['tieBreakNote']>,
-  { label: string; className: string }
+  { labelKey: TranslationKey; className: string }
 > = {
   head_to_head: {
-    label: 'H2H',
+    labelKey: 'status.h2h',
     className: 'bg-blue-100 text-blue-900 border-blue-400',
   },
   mini_league_diff: {
-    label: '小循环',
+    labelKey: 'status.miniLeague',
     className: 'bg-indigo-100 text-indigo-900 border-indigo-400',
   },
   unbroken_cycle: {
-    label: '完全同分',
+    labelKey: 'status.unbrokenCycle',
     className: 'bg-amber-100 text-amber-950 border-amber-400',
   },
 };
 
 export const TieBreakBadge: React.FC<TieBreakBadgeProps> = ({ note }) => {
+  const { t } = useI18n();
   const cfg = TIE_BREAK_CONFIG[note];
   return (
     <span
       className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-bold leading-none whitespace-nowrap ${cfg.className}`}
     >
-      {cfg.label}
+      {t(cfg.labelKey)}
     </span>
   );
 };

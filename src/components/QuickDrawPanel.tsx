@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { generateQuickDrawSchedule } from '../algorithms';
+import { useI18n } from '../i18n';
 import { useTournamentStore } from '../store/useTournamentStore';
 import type {
   QuickDrawConfig,
@@ -85,6 +86,7 @@ function loadQuickDrawState(): PersistedQuickDraw {
 
 export const QuickDrawPanel: React.FC = () => {
   const { state } = useTournamentStore();
+  const { t } = useI18n();
   const initial = useMemo(() => loadQuickDrawState(), []);
 
   const [config, setConfig] = useState<Required<QuickDrawConfig>>(initial.config);
@@ -233,22 +235,22 @@ export const QuickDrawPanel: React.FC = () => {
           </span>
           <div className="min-w-0">
             <h1 className="text-base font-extrabold text-slate-900">
-              编号极速乱数表
+              {t('quickDraw.title')}
             </h1>
             <p className="text-xs font-semibold text-slate-500">
-              无需录名单 · 设定人数/场地/轮数，一键生成紧凑对战图
+              {t('quickDraw.subtitle')}
             </p>
           </div>
         </div>
 
         {/* 单打 / 双打 */}
         <div className="space-y-1.5">
-          <div className="text-xs font-extrabold text-slate-700">比赛形式</div>
+          <div className="text-xs font-extrabold text-slate-700">{t('quickDraw.matchType')}</div>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                { value: 'doubles', label: '双打（4人/场）' },
-                { value: 'singles', label: '单打（2人/场）' },
+                { value: 'doubles', label: t('quickDraw.doublesOption') },
+                { value: 'singles', label: t('quickDraw.singlesOption') },
               ] as const
             ).map((opt) => {
               const active = config.matchType === opt.value;
@@ -274,10 +276,10 @@ export const QuickDrawPanel: React.FC = () => {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-700">
-              参加人数（编号 1～{config.playerCount}）
+              {t('quickDraw.playerCountLabel', { n: config.playerCount })}
             </span>
             <span className="text-[11px] font-bold text-slate-500">
-              范围 {minPlayers}～24 人
+              {t('quickDraw.playerCountRange', { min: minPlayers })}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -327,7 +329,7 @@ export const QuickDrawPanel: React.FC = () => {
                       : 'border-slate-300 bg-slate-50 text-slate-700 active:bg-slate-200'
                   }`}
                 >
-                  {n}人
+                  {t('common.playerCountUnit', { n })}
                 </button>
               );
             })}
@@ -337,9 +339,9 @@ export const QuickDrawPanel: React.FC = () => {
         {/* 场地面数 */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-700">场地面数</span>
+            <span className="text-xs font-extrabold text-slate-700">{t('quickDraw.courtCountLabel')}</span>
             <span className="text-[11px] font-bold text-slate-500">
-              当前最多可开 {maxCourtsByPlayers} 片场
+              {t('quickDraw.courtCountMax', { max: maxCourtsByPlayers })}
             </span>
           </div>
           <div
@@ -364,7 +366,7 @@ export const QuickDrawPanel: React.FC = () => {
                         : 'border-slate-300 bg-slate-50 text-slate-800 active:bg-slate-200'
                   }`}
                 >
-                  {c}片
+                  {t('common.courtCountUnit', { n: c })}
                 </button>
               );
             })}
@@ -374,12 +376,14 @@ export const QuickDrawPanel: React.FC = () => {
         {/* 生成轮数 */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-700">生成轮数</span>
+            <span className="text-xs font-extrabold text-slate-700">{t('quickDraw.roundCountLabel')}</span>
             <span className="text-[11px] font-bold text-slate-500">
-              每轮上场 {Math.min(config.courtCount, maxCourtsByPlayers) * perCourt} 人 · 轮空{' '}
-              {config.playerCount -
-                Math.min(config.courtCount, maxCourtsByPlayers) * perCourt}{' '}
-              人
+              {t('quickDraw.roundDistribution', {
+                playing: Math.min(config.courtCount, maxCourtsByPlayers) * perCourt,
+                resting:
+                  config.playerCount -
+                  Math.min(config.courtCount, maxCourtsByPlayers) * perCourt,
+              })}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -429,7 +433,7 @@ export const QuickDrawPanel: React.FC = () => {
                       : 'border-slate-300 bg-slate-50 text-slate-700 active:bg-slate-200'
                   }`}
                 >
-                  {r}轮
+                  {t('common.roundCountUnit', { n: r })}
                 </button>
               );
             })}
@@ -451,16 +455,16 @@ export const QuickDrawPanel: React.FC = () => {
             className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-court-green text-sm font-extrabold text-white shadow-sm active:bg-court-greenLight"
           >
             <Sparkles className="h-4 w-4" />
-            一键生成对战表
+            {t('quickDraw.generateBtn')}
           </button>
           <button
             type="button"
             onClick={() => runGenerate((config.shuffleSeed || 0) + 1)}
-            aria-label="换一批等价排表"
+            aria-label={t('quickDraw.reshuffleBtn')}
             className="flex min-h-[48px] items-center justify-center gap-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3 text-xs font-extrabold text-slate-800 active:bg-slate-200"
           >
             <Dices className="h-4 w-4" />
-            换一批
+            {t('quickDraw.reshuffleBtn')}
           </button>
         </div>
       </section>
@@ -472,21 +476,34 @@ export const QuickDrawPanel: React.FC = () => {
           <div className="bg-slate-900 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm font-extrabold truncate">
-                {result.config.matchType === 'doubles' ? '双打' : '单打'} ·{' '}
-                {result.config.playerCount}人 · {result.effectiveCourts}片场 ·{' '}
-                {result.rounds.length}轮
+                {t('quickDraw.summaryLine', {
+                  type:
+                    result.config.matchType === 'doubles'
+                      ? t('quickDraw.doublesLabel')
+                      : t('quickDraw.singlesLabel'),
+                  players: result.config.playerCount,
+                  courts: result.effectiveCourts,
+                  rounds: result.rounds.length,
+                })}
               </div>
               <div className="text-[11px] font-bold text-lime-300 tabular-nums">
-                每人出场{' '}
-                {result.minPlayed === result.maxPlayed
-                  ? `${result.minPlayed}场`
-                  : `${result.minPlayed}～${result.maxPlayed}场`}
+                {t('quickDraw.playedRange', {
+                  range:
+                    result.minPlayed === result.maxPlayed
+                      ? t('quickDraw.playedExact', { n: result.minPlayed })
+                      : t('quickDraw.playedBetween', {
+                          min: result.minPlayed,
+                          max: result.maxPlayed,
+                        }),
+                })}
                 {' · '}
                 {!hasAnyResting
-                  ? '全员无轮空'
+                  ? t('quickDraw.noRestingAll')
                   : result.maxConsecutiveRest <= 1
-                    ? '零连休'
-                    : `最多连休${result.maxConsecutiveRest}轮`}
+                    ? t('quickDraw.zeroConsecutiveRest')
+                    : t('quickDraw.maxConsecutiveRest', {
+                        n: result.maxConsecutiveRest,
+                      })}
               </div>
             </div>
             <button
@@ -495,7 +512,7 @@ export const QuickDrawPanel: React.FC = () => {
               className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-court-ball px-3 text-xs font-black text-slate-950 shadow-sm active:bg-lime-300"
             >
               <ImageIcon className="h-4 w-4" />
-              一键生成图片
+              {t('quickDraw.exportImgBtn')}
             </button>
           </div>
 
@@ -505,18 +522,18 @@ export const QuickDrawPanel: React.FC = () => {
               <table className="w-full table-fixed border-collapse text-center">
                 <thead>
                   <tr className="bg-slate-100 text-slate-700 text-[11px] font-extrabold border-b border-slate-300">
-                    <th className="py-1.5 w-8 border-r border-slate-200">轮</th>
+                    <th className="py-1.5 w-8 border-r border-slate-200">{t('quickDraw.colRound')}</th>
                     {Array.from({ length: result.effectiveCourts }, (_, i) => (
                       <th
                         key={i}
                         className="py-1.5 border-r border-slate-200 last:border-r-0"
                       >
-                        {i + 1}号场
+                        {t('common.courtN', { n: i + 1 })}
                       </th>
                     ))}
                     {hasAnyResting && (
                       <th className="py-1.5 w-[64px] bg-amber-50 text-amber-900">
-                        轮空
+                        {t('quickDraw.colRest')}
                       </th>
                     )}
                   </tr>
@@ -568,11 +585,11 @@ export const QuickDrawPanel: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-black text-court-green tabular-nums">
-                      第 {round.roundNumber} 轮
+                      {t('common.roundLabel', { n: round.roundNumber })}
                     </span>
                     {round.restingNumbers.length > 0 && (
                       <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-900 tabular-nums">
-                        轮空：{round.restingNumbers.join(', ')}
+                        {t('common.rest')}：{round.restingNumbers.join(', ')}
                       </span>
                     )}
                   </div>
@@ -583,7 +600,7 @@ export const QuickDrawPanel: React.FC = () => {
                         className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-extrabold tabular-nums"
                       >
                         <span className="text-[11px] font-bold text-slate-500">
-                          {m.courtNumber}号
+                          {t('common.courtShortN', { n: m.courtNumber })}
                         </span>
                         <span className="text-slate-900">
                           {m.teamA.join('·')}
@@ -605,7 +622,7 @@ export const QuickDrawPanel: React.FC = () => {
               onClick={() => setShowStats((prev) => !prev)}
               className="flex min-h-[44px] w-full items-center justify-between px-3.5 text-xs font-extrabold text-slate-700 active:bg-slate-100"
             >
-              <span>核对 1～{result.config.playerCount} 号出场/轮空次数</span>
+              <span>{t('quickDraw.checkCountsTitle', { n: result.config.playerCount })}</span>
               {showStats ? (
                 <ChevronUp className="h-4 w-4 text-slate-500" />
               ) : (
@@ -617,15 +634,15 @@ export const QuickDrawPanel: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-700">
                   {result.config.matchType === 'doubles' && (
                     <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-900">
-                      同队搭档最多 {result.maxPartnerCount} 次
+                      {t('quickDraw.maxPartnerBadge', { n: result.maxPartnerCount })}
                     </span>
                   )}
                   <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-900">
-                    交手对手最多 {result.maxOpponentCount} 次
+                    {t('quickDraw.maxOpponentBadge', { n: result.maxOpponentCount })}
                   </span>
                   {result.effectiveCourts > 1 && (
                     <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-slate-800">
-                      各场地分布极差 ≤ {result.maxCourtSpread} 场
+                      {t('quickDraw.maxCourtSpreadBadge', { n: result.maxCourtSpread })}
                     </span>
                   )}
                 </div>
@@ -636,10 +653,10 @@ export const QuickDrawPanel: React.FC = () => {
                       className="rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-center tabular-nums"
                     >
                       <div className="text-[11px] font-black text-slate-900">
-                        {s.number}号
+                        {t('quickDraw.numberTag', { n: s.number })}
                       </div>
                       <div className="text-[10px] font-bold text-court-green">
-                        打{s.played} 休{s.rested}
+                        {t('quickDraw.playRestShort', { p: s.played, r: s.rested })}
                       </div>
                     </div>
                   ))}

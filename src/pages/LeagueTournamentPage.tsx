@@ -24,6 +24,7 @@ import {
   TieBreakBadge,
   WalkoverBadge,
 } from '../components/StatusBadge';
+import { useI18n } from '../i18n';
 import { useTournamentStore } from '../store/useTournamentStore';
 import type {
   BracketSize,
@@ -33,9 +34,9 @@ import type {
   TournamentEntry,
 } from '../types/tournament';
 import {
-  ALL_GAME_FORMAT_OPTIONS,
-  KNOCKOUT_GAME_FORMAT_OPTIONS,
+  getAllGameFormatOptions,
   getGameFormatShortLabel,
+  getKnockoutGameFormatOptions,
 } from '../utils/gameFormat';
 
 export interface LeagueTournamentPageProps {
@@ -60,6 +61,9 @@ function suggestBracketSize(count: number): BracketSize {
 export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
   initialSubTab = 'league',
 }) => {
+  const { locale, t } = useI18n();
+  const allFormatOptions = useMemo(() => getAllGameFormatOptions(locale), [locale]);
+  const koFormatOptions = useMemo(() => getKnockoutGameFormatOptions(locale), [locale]);
   const {
     state,
     generateLeague,
@@ -472,14 +476,14 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
         >
           <span className="flex items-center gap-1 text-sm font-extrabold leading-tight">
             <Grid className="h-4 w-4" />
-            小组循环赛
+            {t('tournament.tabLeague')}
           </span>
           <span
             className={`text-[10px] font-bold ${
               subTab === 'league' ? 'text-emerald-100' : 'text-slate-500'
             }`}
           >
-            予選リーグ
+            {locale === 'ja' ? 'Round Robin' : '予選リーグ'}
           </span>
         </button>
 
@@ -494,14 +498,14 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
         >
           <span className="flex items-center gap-1 text-sm font-extrabold leading-tight">
             <GitBranch className="h-4 w-4" />
-            淘汰赛签表
+            {t('tournament.tabKnockout')}
           </span>
           <span
             className={`text-[10px] font-bold ${
               subTab === 'knockout' ? 'text-blue-100' : 'text-slate-500'
             }`}
           >
-            トーナメント
+            {locale === 'ja' ? 'Knockout' : 'トーナメント'}
           </span>
         </button>
       </div>
@@ -514,10 +518,12 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-300 bg-white p-3 shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="rounded-lg bg-court-green px-2 py-1 text-xs font-extrabold text-white">
-                  {state.league.matchType === 'singles' ? '单打' : '固定双打'}
+                  {state.league.matchType === 'singles'
+                    ? t('tournament.singles')
+                    : t('tournament.fixedDoubles')}
                 </span>
                 <div className="flex flex-wrap items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5">
-                  {ALL_GAME_FORMAT_OPTIONS.map((opt) => (
+                  {allFormatOptions.map((opt) => (
                     <button
                       key={String(opt.value)}
                       type="button"
@@ -541,7 +547,7 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
                   className="flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-extrabold text-slate-800 active:bg-slate-200"
                 >
                   <Settings2 className="h-4 w-4" />
-                  重分组
+                  {t('tournament.regroup')}
                 </button>
                 <button
                   type="button"
@@ -575,12 +581,12 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-xs font-extrabold text-slate-700">项目类型</div>
+                <div className="text-xs font-extrabold text-slate-700">{t('tournament.matchType')}</div>
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { val: 'singles', label: '单打' },
-                      { val: 'doubles', label: '固定双打' },
+                      { val: 'singles', label: t('tournament.singles') },
+                      { val: 'doubles', label: t('tournament.fixedDoubles') },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -600,7 +606,7 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-xs font-extrabold text-slate-700">每组人数</div>
+                <div className="text-xs font-extrabold text-slate-700">{t('tournament.groupSize')}</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([3, 4, 5] as const).map((sz) => (
                     <button
@@ -613,16 +619,16 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
                           : 'border-slate-300 bg-slate-50 text-slate-800'
                       }`}
                     >
-                      {sz} 人/组
+                      {t('tournament.groupSizeOption', { n: sz })}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-xs font-extrabold text-slate-700">比赛赛制</div>
+                <div className="text-xs font-extrabold text-slate-700">{t('tournament.gameFormat')}</div>
                 <div className="grid grid-cols-2 gap-2">
-                  {ALL_GAME_FORMAT_OPTIONS.map((opt) => (
+                  {allFormatOptions.map((opt) => (
                     <button
                       key={String(opt.value)}
                       type="button"
@@ -944,7 +950,7 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
                   {state.knockout.bracketSize}签
                 </span>
                 <div className="flex items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5">
-                  {KNOCKOUT_GAME_FORMAT_OPTIONS.map((opt) => (
+                  {koFormatOptions.map((opt) => (
                     <button
                       key={String(opt.value)}
                       type="button"
@@ -955,7 +961,7 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
                           : 'text-slate-600'
                       }`}
                     >
-                      {getGameFormatShortLabel(opt.value)}
+                      {getGameFormatShortLabel(opt.value, locale)}
                     </button>
                   ))}
                 </div>
@@ -1047,9 +1053,9 @@ export const LeagueTournamentPage: React.FC<LeagueTournamentPageProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-xs font-extrabold text-slate-700">比赛赛制</div>
+                <div className="text-xs font-extrabold text-slate-700">{t('tournament.gameFormat')}</div>
                 <div className="grid grid-cols-3 gap-2">
-                  {KNOCKOUT_GAME_FORMAT_OPTIONS.map((opt) => (
+                  {koFormatOptions.map((opt) => (
                     <button
                       key={String(opt.value)}
                       type="button"

@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
+import { TopBar } from './components/TopBar';
+import { I18nProvider } from './i18n';
 import { DoublesRotationPage } from './pages/DoublesRotationPage';
 import { LeagueTournamentPage } from './pages/LeagueTournamentPage';
 import { OrderOfPlayPage } from './pages/OrderOfPlayPage';
@@ -25,6 +27,7 @@ const AppShell: React.FC = () => {
   return (
     <div className="min-h-dvh bg-slate-100 text-slate-900">
       <div className="mx-auto w-full max-w-[430px] min-h-dvh bg-slate-50 shadow-sm relative pb-20">
+        <TopBar />
         <main className="w-full overflow-x-hidden">
           {activeTab === 'quickDraw' && <QuickDrawPage />}
           {activeTab === 'players' && <PlayersPage />}
@@ -40,8 +43,10 @@ const AppShell: React.FC = () => {
 
 export default function App() {
   return (
-    <TournamentProvider>
-      <AppShell />
-    </TournamentProvider>
+    <I18nProvider>
+      <TournamentProvider>
+        <AppShell />
+      </TournamentProvider>
+    </I18nProvider>
   );
 }

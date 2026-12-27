@@ -12,6 +12,7 @@ import {
 import { parsePlayerLines } from '../algorithms';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CheckInStatusBadge, GenderBadge, SeedBadge } from '../components/StatusBadge';
+import { useI18n } from '../i18n';
 import { useTournamentStore } from '../store/useTournamentStore';
 import type { CheckInStatus, Gender, ParsedPlayerInput, Player } from '../types/tournament';
 
@@ -26,6 +27,7 @@ const SEED_OPTIONS = Array.from({ length: 16 }, (_, i) => i + 1);
 type FilterStatus = 'all' | CheckInStatus;
 
 export const PlayersPage: React.FC = () => {
+  const { t } = useI18n();
   const {
     state,
     setMeta,
@@ -177,14 +179,14 @@ export const PlayersPage: React.FC = () => {
                 type="text"
                 value={draftTitle}
                 onChange={(e) => setDraftTitle(e.target.value)}
-                placeholder="例如：周六奥森网球畅打"
+                placeholder={t('players.titlePlaceholder')}
                 autoFocus
                 className="mt-1 min-h-[44px] w-full rounded-xl border-2 border-white/30 bg-white px-3 text-base font-bold text-slate-900 focus:border-court-ball focus:outline-none"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-emerald-100">
-                活动日期
+                Date
               </label>
               <input
                 type="date"
@@ -199,13 +201,13 @@ export const PlayersPage: React.FC = () => {
                 onClick={() => setEditingMeta(false)}
                 className="min-h-[44px] rounded-xl border border-white/40 bg-white/10 text-sm font-bold text-white"
               >
-                取消
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="min-h-[44px] rounded-xl bg-court-ball text-sm font-extrabold text-slate-950"
               >
-                保存活动信息
+                {t('players.editMetaSave')}
               </button>
             </div>
           </form>
@@ -215,7 +217,7 @@ export const PlayersPage: React.FC = () => {
               type="button"
               onClick={handleOpenEditMeta}
               className="group min-w-0 flex-1 text-left min-h-[44px]"
-              aria-label="编辑活动标题与日期"
+              aria-label={t('common.edit')}
             >
               <div className="flex items-center gap-1.5">
                 <h1 className="truncate text-lg font-extrabold tracking-tight text-white">
@@ -224,7 +226,7 @@ export const PlayersPage: React.FC = () => {
                 <Edit3 className="h-4 w-4 shrink-0 text-court-ball" />
               </div>
               <p className="mt-0.5 text-xs font-semibold text-emerald-100">
-                {state.date} · 点击标题可编辑
+                {state.date}
               </p>
             </button>
 
@@ -234,7 +236,7 @@ export const PlayersPage: React.FC = () => {
               className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-court-ball px-3.5 text-sm font-extrabold text-slate-950 shadow-sm active:bg-court-ballDark"
             >
               <ClipboardPaste className="h-4 w-4" />
-              批量导入
+              {t('players.batchImportBtn')}
             </button>
           </div>
         )}
@@ -242,19 +244,19 @@ export const PlayersPage: React.FC = () => {
         {/* Stats bar */}
         <div className="mt-3.5 grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-white/15 px-2.5 py-2 text-center">
-            <div className="text-[11px] font-bold text-emerald-100">已签到</div>
+            <div className="text-[11px] font-bold text-emerald-100">{t('status.checked_in')}</div>
             <div className="text-xl font-black tabular-nums text-court-ball">
               {stats.checkedIn}
             </div>
           </div>
           <div className="rounded-xl bg-white/15 px-2.5 py-2 text-center">
-            <div className="text-[11px] font-bold text-amber-200">迟到</div>
+            <div className="text-[11px] font-bold text-amber-200">{t('status.late')}</div>
             <div className="text-xl font-black tabular-nums text-amber-300">
               {stats.late}
             </div>
           </div>
           <div className="rounded-xl bg-white/15 px-2.5 py-2 text-center">
-            <div className="text-[11px] font-bold text-slate-200">缺席</div>
+            <div className="text-[11px] font-bold text-slate-200">{t('status.absent')}</div>
             <div className="text-xl font-black tabular-nums text-slate-200">
               {stats.absent}
             </div>
@@ -262,9 +264,9 @@ export const PlayersPage: React.FC = () => {
         </div>
 
         <div className="mt-2 flex items-center justify-between text-xs font-semibold text-emerald-100">
-          <span>共 {stats.total} 名选手</span>
+          <span>{t('players.totalCount', { n: stats.total })}</span>
           <span>
-            未缺席：男 {stats.maleActive} / 女 {stats.femaleActive}
+            {t('players.genderStats', { m: stats.maleActive, f: stats.femaleActive })}
           </span>
         </div>
       </section>
@@ -276,13 +278,13 @@ export const PlayersPage: React.FC = () => {
             type="text"
             value={quickName}
             onChange={(e) => setQuickName(e.target.value)}
-            placeholder="输入选手姓名快速添加"
+            placeholder={t('players.quickAddPlaceholder')}
             className="min-h-[44px] min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3 text-sm font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-court-green focus:bg-white focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setQuickGender((g) => GENDER_CYCLE[g])}
-            aria-label="切换性别"
+            aria-label="Toggle gender"
             className={`min-h-[44px] min-w-[52px] shrink-0 rounded-xl border-2 px-2 text-sm font-extrabold ${
               quickGender === 'M'
                 ? 'border-blue-400 bg-blue-100 text-blue-900'
@@ -291,7 +293,11 @@ export const PlayersPage: React.FC = () => {
                   : 'border-slate-300 bg-slate-100 text-slate-700'
             }`}
           >
-            {quickGender === 'M' ? '男' : quickGender === 'F' ? '女' : '未设'}
+            {quickGender === 'M'
+              ? t('status.genderM')
+              : quickGender === 'F'
+                ? t('status.genderF')
+                : t('status.genderU')}
           </button>
           <button
             type="submit"
@@ -303,7 +309,7 @@ export const PlayersPage: React.FC = () => {
             }`}
           >
             <Plus className="h-4 w-4" />
-            添加
+            {t('players.quickAddBtn')}
           </button>
         </form>
       </section>
@@ -313,10 +319,10 @@ export const PlayersPage: React.FC = () => {
         <div className="grid grid-cols-4 gap-1.5">
           {(
             [
-              { key: 'all', label: `全部 ${stats.total}` },
-              { key: 'checked_in', label: `已到 ${stats.checkedIn}` },
-              { key: 'late', label: `迟到 ${stats.late}` },
-              { key: 'absent', label: `缺席 ${stats.absent}` },
+              { key: 'all', label: t('players.filterAll', { n: stats.total }) },
+              { key: 'checked_in', label: t('players.checkedInCount', { n: stats.checkedIn }) },
+              { key: 'late', label: t('players.lateCount', { n: stats.late }) },
+              { key: 'absent', label: t('players.absentCount', { n: stats.absent }) },
             ] as { key: FilterStatus; label: string }[]
           ).map((item) => {
             const active = filterStatus === item.key;
@@ -349,12 +355,10 @@ export const PlayersPage: React.FC = () => {
             )}
           </div>
           <p className="mt-3 text-base font-extrabold text-slate-800">
-            {state.players.length === 0 ? '还没有添加选手' : '当前筛选下没有选手'}
+            {t('players.emptyTitle')}
           </p>
           <p className="mt-1 text-xs font-medium text-slate-500">
-            {state.players.length === 0
-              ? '可在上方单行快速添加，或点击「批量导入」直接粘贴微信群接龙名单'
-              : '切换上方状态筛选查看其他选手'}
+            {t('players.emptyHint')}
           </p>
         </div>
       ) : (
@@ -494,16 +498,16 @@ export const PlayersPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900">
-                  批量粘贴导入选手
+                  {t('players.batchModalTitle')}
                 </h2>
                 <p className="text-xs font-semibold text-slate-500">
-                  支持换行、空格、纯数字或 1. 2. 群接龙格式自动拆行
+                  {t('players.batchModalSubtitle')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                aria-label="关闭导入弹窗"
+                aria-label={t('common.close')}
                 className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700"
               >
                 <X className="h-5 w-5" />
@@ -513,13 +517,13 @@ export const PlayersPage: React.FC = () => {
             <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
               <div>
                 <label className="mb-1 block text-xs font-extrabold text-slate-700">
-                  粘贴名单（支持换行、空格或 1张三 2 李四 / 1.shuo 2.淼 群接龙，自动识别性别与 #种子）
+                  {t('players.batchLabel')}
                 </label>
                 <textarea
                   rows={5}
                   value={rawPasteText}
                   onChange={(e) => handlePasteTextChange(e.target.value)}
-                  placeholder={'示例：\n1张三 2 李四3王五 赵六\n\n或带性别/种子：\n张三 男 #1\n李四 女 #2'}
+                  placeholder={t('players.batchPlaceholder')}
                   className="w-full rounded-xl border-2 border-slate-300 bg-slate-50 p-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-court-green focus:bg-white focus:outline-none"
                 />
               </div>
@@ -527,18 +531,18 @@ export const PlayersPage: React.FC = () => {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-xs font-extrabold text-slate-800">
-                    解析预览（共 {previewList.length} 人）
+                    {t('players.previewCount', { n: previewList.length })}
                   </span>
                   {previewList.length > 0 && (
                     <span className="text-[11px] font-semibold text-slate-500">
-                      点击胶囊可快捷调整性别/种子
+                      {t('players.previewTip')}
                     </span>
                   )}
                 </div>
 
                 {previewList.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-5 text-center text-xs font-semibold text-slate-500">
-                    粘贴名单后将在此实时显示解析结果
+                    {t('players.previewEmpty')}
                   </div>
                 ) : (
                   <div className="space-y-1.5">
@@ -598,7 +602,7 @@ export const PlayersPage: React.FC = () => {
                   onClick={() => setImportOpen(false)}
                   className="min-h-[48px] rounded-xl border-2 border-slate-300 bg-slate-100 text-sm font-bold text-slate-800"
                 >
-                  取消
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="button"
@@ -610,7 +614,7 @@ export const PlayersPage: React.FC = () => {
                       : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                   }`}
                 >
-                  确认导入 ({previewList.length}人)
+                  {t('players.confirmImport', { n: previewList.length })}
                 </button>
               </div>
             </div>
@@ -621,13 +625,13 @@ export const PlayersPage: React.FC = () => {
       {/* Delete player confirmation */}
       <ConfirmDialog
         open={deleteTarget !== null}
-        title="确认删除选手？"
+        title={t('players.deleteTitle')}
         description={
           deleteTarget
-            ? `删除「${deleteTarget.name}」后将无法恢复。如只是临时不到场，建议点击状态胶囊标记为「缺席」以保留记录。`
+            ? t('players.deleteDesc', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="确认删除"
+        confirmLabel={t('players.confirmDelete')}
         danger
         onConfirm={() => {
           if (deleteTarget) {

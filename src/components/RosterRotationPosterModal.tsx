@@ -9,6 +9,7 @@ import {
   Rows3,
   X,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type {
   DoublesRotationConfig,
   Match,
@@ -41,6 +42,7 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
   date,
   getPlayerById,
 }) => {
+  const { locale, t } = useI18n();
   const maxCourts = useMemo(
     () => Math.max(1, ...rounds.map((r) => r.matches.length)),
     [rounds]
@@ -109,13 +111,13 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
     try {
       const dataUrl = await exportElementToPngDataUrl(captureRef.current);
       setImageDataUrl(dataUrl);
-      setStatusMsg('高清紧凑图已生成，点击保存或长按图片转发微信/LINE群');
+      setStatusMsg(t('quickDraw.posterReadyMsg'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : '生成图片失败，请重试');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to generate PNG');
     } finally {
       setIsGenerating(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!open || rounds.length === 0) return;
@@ -123,13 +125,14 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
       void generateImage();
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [open, twoColLayout, rounds, generateImage]);
+  }, [open, twoColLayout, locale, rounds, generateImage]);
 
   if (!open) return null;
 
-  const modeLabel = config.mode === 'mixed' ? '混双优先' : '自由双打';
+  const modeLabel =
+    config.mode === 'mixed' ? t('rotation.modeMixed') : t('rotation.modeFree');
 
-  const getName = (id: string) => getPlayerById(id)?.name ?? '未知';
+  const getName = (id: string) => getPlayerById(id)?.name ?? t('common.unknownPlayer');
 
   const renderTeam = (ids: string[]) => (
     <span>
@@ -170,15 +173,15 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
     <table className="w-full border-collapse text-center">
       <thead>
         <tr className="bg-slate-800 text-white text-[11px] font-extrabold">
-          <th className="py-1.5 px-1.5 border border-slate-700 w-10">轮</th>
+          <th className="py-1.5 px-1.5 border border-slate-700 w-10">{t('quickDraw.colRound')}</th>
           {Array.from({ length: maxCourts }, (_, i) => (
             <th key={i} className="py-1.5 px-1.5 border border-slate-700">
-              {i + 1}号场
+              {t('common.courtN', { n: i + 1 })}
             </th>
           ))}
           {hasAnyResting && (
             <th className="py-1.5 px-1.5 border border-slate-700 bg-amber-900/90 text-amber-100">
-              轮空
+              {t('quickDraw.colRest')}
             </th>
           )}
         </tr>
@@ -263,12 +266,15 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
                 {modeLabel}
               </span>
               <span className="text-[15px] font-black tracking-tight truncate">
-                {title || '网球对战表'}
+                {title || t('app.defaultTitle')}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className="rounded-md bg-white/15 px-2 py-0.5 text-[12px] font-extrabold text-lime-200 tabular-nums">
-                {uniqueParticipantCount}人 · {maxCourts}片场 · {rounds.length}轮 · {getGameFormatShortLabel(config.gameFormat)}
+                {t('common.playerCountUnit', { n: uniqueParticipantCount })} ·{' '}
+                {t('common.courtCountUnit', { n: maxCourts })} ·{' '}
+                {t('common.roundCountUnit', { n: rounds.length })} ·{' '}
+                {getGameFormatShortLabel(config.gameFormat, locale)}
               </span>
               <span className="text-[11px] font-bold text-emerald-100 tabular-nums">
                 {date}
@@ -288,8 +294,8 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
           </div>
 
           <div className="px-4 py-1.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600">
-            <span>智能均衡排阵 · 场地自动轮转</span>
-            <span>OpenTennis 开源网球排表助手</span>
+            <span>{t('rotation.posterFooterLeft')}</span>
+            <span>{t('rotation.posterFooterRight')}</span>
           </div>
         </div>
       </div>
@@ -306,17 +312,19 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
             </span>
             <div className="min-w-0">
               <h2 className="text-base font-extrabold text-slate-900 truncate">
-                名单对战表紧凑图
+                {t('rotation.posterModalTitle')}
               </h2>
               <p className="text-xs font-semibold text-slate-500">
-                {uniqueParticipantCount}人 · {maxCourts}片场 · 共 {rounds.length} 轮
+                {t('common.playerCountUnit', { n: uniqueParticipantCount })} ·{' '}
+                {t('common.courtCountUnit', { n: maxCourts })} ·{' '}
+                {t('common.roundCountUnit', { n: rounds.length })}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭导出弹窗"
+            aria-label={t('common.close')}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700"
           >
             <X className="h-5 w-5" />
@@ -326,7 +334,9 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
           {canUseTwoCol && (
             <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <span className="text-xs font-extrabold text-slate-700">图片排版</span>
+              <span className="text-xs font-extrabold text-slate-700">
+                {t('quickDraw.posterLayoutLabel')}
+              </span>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -338,7 +348,7 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
                   }`}
                 >
                   <Rows3 className="h-3.5 w-3.5" />
-                  单栏大字
+                  {t('quickDraw.layoutSingle')}
                 </button>
                 <button
                   type="button"
@@ -350,7 +360,7 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
                   }`}
                 >
                   <Columns2 className="h-3.5 w-3.5" />
-                  双栏更短
+                  {t('quickDraw.layoutDouble')}
                 </button>
               </div>
             </div>
@@ -374,12 +384,12 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
             {isGenerating || !imageDataUrl ? (
               <div className="flex flex-col items-center gap-2 py-10 text-slate-600">
                 <Loader2 className="h-6 w-6 animate-spin text-court-green" />
-                <span className="text-xs font-bold">正在生成 2x 高清紧凑对战表…</span>
+                <span className="text-xs font-bold">{t('quickDraw.posterGenerating')}</span>
               </div>
             ) : (
               <img
                 src={imageDataUrl}
-                alt={`名单乱数表 ${uniqueParticipantCount}人 ${maxCourts}片场 ${rounds.length}轮`}
+                alt={t('rotation.posterModalTitle')}
                 className="w-full h-auto rounded-lg shadow-sm select-all"
               />
             )}
@@ -393,7 +403,7 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
               onClick={onClose}
               className="min-h-[48px] rounded-xl border-2 border-slate-300 bg-slate-100 text-sm font-bold text-slate-800"
             >
-              返回排表
+              {t('quickDraw.backToDraw')}
             </button>
             <button
               type="button"
@@ -406,7 +416,7 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
               }`}
             >
               <Download className="h-4 w-4" />
-              保存高清 PNG
+              {t('quickDraw.savePng')}
             </button>
           </div>
         </div>
