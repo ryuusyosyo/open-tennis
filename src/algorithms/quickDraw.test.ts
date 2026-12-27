@@ -188,6 +188,49 @@ describe('quickDraw - 编号极速乱数表（免录名单批量生成）', () =
     expect(result.maxCourtSpread).toBeLessThanOrEqual(2);
   });
 
+  it('5人 双打 1片场 10轮 & 15轮：第二圈（R6~R10）与第一圈（R1~R5）不重复，15轮充分覆盖不同对阵', () => {
+    const result10 = generateQuickDrawSchedule({
+      matchType: 'doubles',
+      playerCount: 5,
+      courtCount: 1,
+      roundCount: 10,
+      shuffleSeed: 0,
+    });
+
+    expect(result10.minPlayed).toBe(8);
+    expect(result10.maxPlayed).toBe(8);
+    expect(result10.maxConsecutiveRest).toBe(1);
+    expect(result10.maxPartnerCount).toBe(2);
+
+    const keyOf = (m: { teamA: number[]; teamB: number[] }) => {
+      const a = `${m.teamA[0]}-${m.teamA[1]}`;
+      const b = `${m.teamB[0]}-${m.teamB[1]}`;
+      return a < b ? `${a}|${b}` : `${b}|${a}`;
+    };
+
+    const firstCycleKeys = result10.rounds.slice(0, 5).map((r) => keyOf(r.matches[0]));
+    const secondCycleKeys = result10.rounds.slice(5, 10).map((r) => keyOf(r.matches[0]));
+
+    // R6~R10 不得与 R1~R5 序列一致，且 10 轮中绝大部分对阵完全不重复（>= 9 种不同对阵）
+    expect(secondCycleKeys).not.toEqual(firstCycleKeys);
+    const unique10 = new Set([...firstCycleKeys, ...secondCycleKeys]);
+    expect(unique10.size).toBeGreaterThanOrEqual(9);
+
+    // 15 轮在保持每 5 轮搭档严格均衡的前提下应覆盖 >= 12 种不同对阵（与 TennisBear 同级）
+    const result15 = generateQuickDrawSchedule({
+      matchType: 'doubles',
+      playerCount: 5,
+      courtCount: 1,
+      roundCount: 15,
+      shuffleSeed: 0,
+    });
+    const unique15 = new Set(result15.rounds.map((r) => keyOf(r.matches[0])));
+    expect(unique15.size).toBeGreaterThanOrEqual(12);
+    expect(result15.minPlayed).toBe(12);
+    expect(result15.maxPlayed).toBe(12);
+    expect(result15.maxConsecutiveRest).toBe(1);
+  });
+
   it('非法人数或轮数参数抛出清晰中文错误', () => {
     expect(() =>
       generateQuickDrawSchedule({

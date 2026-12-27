@@ -52,11 +52,9 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
     [rounds]
   );
 
-  // 1片场且>=10轮，或2片场且>=14轮时默认采用双栏排布，避免图片过长
+  // 默认采用单栏大字（一行只显示一列），手机上免放大即可清晰查看；1~2片场且轮数较多时仍可手动切双栏
   const canUseTwoCol = effectiveCourts <= 2 && rounds.length >= 8;
-  const defaultTwoCol =
-    (effectiveCourts === 1 && rounds.length >= 10) ||
-    (effectiveCourts === 2 && rounds.length >= 14);
+  const defaultTwoCol = false;
 
   const [twoColLayout, setTwoColLayout] = useState<boolean>(defaultTwoCol);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -78,8 +76,8 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
     if (twoColLayout && canUseTwoCol) {
       return effectiveCourts === 1 ? 660 : 780;
     }
-    if (effectiveCourts === 1) return 480;
-    if (effectiveCourts === 2) return 560;
+    if (effectiveCourts === 1) return 420;
+    if (effectiveCourts === 2) return 540;
     if (effectiveCourts === 3) return 660;
     if (effectiveCourts === 4) return 760;
     return 840;
@@ -146,18 +144,24 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
     }
   };
 
+  const isSingleColLarge = !(twoColLayout && canUseTwoCol) && effectiveCourts <= 2;
+
   const renderCompactTable = (tableRounds: QuickDrawRound[]) => (
     <table className="w-full border-collapse text-center">
       <thead>
-        <tr className="bg-slate-800 text-white text-[11px] font-extrabold">
-          <th className="py-1.5 px-1.5 border border-slate-700 w-10">轮</th>
+        <tr
+          className={`bg-slate-800 text-white font-extrabold ${
+            isSingleColLarge ? 'text-[13px]' : 'text-[11px]'
+          }`}
+        >
+          <th className="py-2 px-1.5 border border-slate-700 w-12">轮</th>
           {Array.from({ length: effectiveCourts }, (_, i) => (
-            <th key={i} className="py-1.5 px-1.5 border border-slate-700">
+            <th key={i} className="py-2 px-1.5 border border-slate-700">
               {i + 1}号场
             </th>
           ))}
           {hasAnyResting && (
-            <th className="py-1.5 px-1.5 border border-slate-700 bg-amber-900/90 text-amber-100">
+            <th className="py-2 px-2 border border-slate-700 bg-amber-900/90 text-amber-100">
               轮空
             </th>
           )}
@@ -169,19 +173,29 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
             key={round.roundNumber}
             className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}
           >
-            <td className="py-1.5 px-1 border border-slate-300 text-[12px] font-black text-court-green tabular-nums">
+            <td
+              className={`border border-slate-300 font-black text-court-green tabular-nums ${
+                isSingleColLarge ? 'py-2 px-1.5 text-[14px]' : 'py-1.5 px-1 text-[12px]'
+              }`}
+            >
               R{round.roundNumber}
             </td>
             {round.matches.map((match) => (
               <td
                 key={match.courtNumber}
-                className="py-1.5 px-1.5 border border-slate-300 text-[13px]"
+                className={`border border-slate-300 ${
+                  isSingleColLarge ? 'py-2 px-2 text-[16px]' : 'py-1.5 px-1.5 text-[13px]'
+                }`}
               >
                 {renderMatchCell(match)}
               </td>
             ))}
             {hasAnyResting && (
-              <td className="py-1.5 px-1.5 border border-slate-300 bg-amber-50/70 text-[12px] font-extrabold text-amber-900 tabular-nums whitespace-nowrap">
+              <td
+                className={`border border-slate-300 bg-amber-50/70 font-extrabold text-amber-900 tabular-nums whitespace-nowrap ${
+                  isSingleColLarge ? 'py-2 px-2 text-[14px]' : 'py-1.5 px-1.5 text-[12px]'
+                }`}
+              >
                 {round.restingNumbers.length > 0
                   ? round.restingNumbers.join(', ')
                   : '-'}
@@ -298,6 +312,18 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
+                  onClick={() => setTwoColLayout(false)}
+                  className={`flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold border ${
+                    !twoColLayout
+                      ? 'border-court-green bg-court-green text-white'
+                      : 'border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  <Rows3 className="h-3.5 w-3.5" />
+                  单栏大字
+                </button>
+                <button
+                  type="button"
                   onClick={() => setTwoColLayout(true)}
                   className={`flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold border ${
                     twoColLayout
@@ -307,18 +333,6 @@ export const QuickDrawPosterModal: React.FC<QuickDrawPosterModalProps> = ({
                 >
                   <Columns2 className="h-3.5 w-3.5" />
                   双栏更短
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTwoColLayout(false)}
-                  className={`flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold border ${
-                    !twoColLayout
-                      ? 'border-court-green bg-court-green text-white'
-                      : 'border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  <Rows3 className="h-3.5 w-3.5" />
-                  单栏常规
                 </button>
               </div>
             </div>

@@ -50,9 +50,9 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
     [rounds]
   );
 
-  // 1片场且>=10轮时默认双栏排布，缩短竖向高度
+  // 默认单栏大字（一行一列，手机免放大即清），1片场且>=8轮可按需手动切双栏
   const canUseTwoCol = maxCourts === 1 && rounds.length >= 8;
-  const defaultTwoCol = maxCourts === 1 && rounds.length >= 10;
+  const defaultTwoCol = false;
 
   const [twoColLayout, setTwoColLayout] = useState<boolean>(defaultTwoCol);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -330,6 +330,18 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
+                  onClick={() => setTwoColLayout(false)}
+                  className={`flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold border ${
+                    !twoColLayout
+                      ? 'border-court-green bg-court-green text-white'
+                      : 'border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  <Rows3 className="h-3.5 w-3.5" />
+                  单栏大字
+                </button>
+                <button
+                  type="button"
                   onClick={() => setTwoColLayout(true)}
                   className={`flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold border ${
                     twoColLayout
@@ -339,18 +351,6 @@ export const RosterRotationPosterModal: React.FC<RosterRotationPosterModalProps>
                 >
                   <Columns2 className="h-3.5 w-3.5" />
                   双栏更短
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTwoColLayout(false)}
-                  className={`flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold border ${
-                    !twoColLayout
-                      ? 'border-court-green bg-court-green text-white'
-                      : 'border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  <Rows3 className="h-3.5 w-3.5" />
-                  单栏常规
                 </button>
               </div>
             </div>

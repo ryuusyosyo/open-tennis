@@ -12,6 +12,7 @@ export const ROTATION_WEIGHTS = {
   PARTNER_REPEAT: 1000,
   CONSECUTIVE_BYE: 400,
   CONSECUTIVE_PARTNER: 300,
+  EXACT_MATCHUP_REPEAT: 200,
   OPPONENT_REPEAT: 50,
   CONSECUTIVE_OPPONENT: 25,
   PLAY_SPREAD: 10,
@@ -24,8 +25,16 @@ export interface RotationHistory {
   lastOpponents: Record<string, string[]>;
   partnerCount: Record<string, Record<string, number>>;
   opponentCount: Record<string, Record<string, number>>;
+  matchupCount: Record<string, number>;
+  lastMatchupRound: Record<string, number>;
   courtCount: Record<string, Record<number, number>>;
   lastCourt: Record<string, number | null>;
+}
+
+function makeMatchupKey(a1: string, a2: string, b1: string, b2: string): string {
+  const teamA = a1 < a2 ? `${a1}+${a2}` : `${a2}+${a1}`;
+  const teamB = b1 < b2 ? `${b1}+${b2}` : `${b2}+${b1}`;
+  return teamA < teamB ? `${teamA}|${teamB}` : `${teamB}|${teamA}`;
 }
 
 function ensurePlayerHistory(history: RotationHistory, id: string): void {
@@ -61,6 +70,8 @@ export function buildRotationHistory(
     lastOpponents: {},
     partnerCount: {},
     opponentCount: {},
+    matchupCount: {},
+    lastMatchupRound: {},
     courtCount: {},
     lastCourt: {},
   };
@@ -113,6 +124,12 @@ export function buildRotationHistory(
         incPairCount(history.partnerCount, b1, b2);
         history.lastPartner[b1] = b2;
         history.lastPartner[b2] = b1;
+      }
+
+      if (teamA.length === 2 && teamB.length === 2) {
+        const mKey = makeMatchupKey(teamA[0], teamA[1], teamB[0], teamB[1]);
+        history.matchupCount[mKey] = (history.matchupCount[mKey] ?? 0) + 1;
+        history.lastMatchupRound[mKey] = round.roundNumber;
       }
 
       for (const a of teamA) {
@@ -296,11 +313,35 @@ interface PairingSolution {
   matchCost: number;
 }
 
+function exactMatchupCost(
+  pA1: Player,
+  pA2: Player,
+  pB1: Player,
+  pB2: Player,
+  history: RotationHistory,
+  roundNumber: number
+): number {
+  if (
+    (history.partnerCount[pA1.id]?.[pA2.id] ?? 0) === 0 ||
+    (history.partnerCount[pB1.id]?.[pB2.id] ?? 0) === 0
+  ) {
+    return 0;
+  }
+  const key = makeMatchupKey(pA1.id, pA2.id, pB1.id, pB2.id);
+  const c = history.matchupCount[key] ?? 0;
+  if (c === 0) return 0;
+  const lastR = history.lastMatchupRound[key] ?? 0;
+  const recencyBonus = Math.max(0, 20 - (roundNumber - lastR));
+  return ROTATION_WEIGHTS.EXACT_MATCHUP_REPEAT * c * c + recencyBonus;
+}
+
 /** 1 片场（4人）：3 种全量穷举 */
 function solveOneCourt(
   players: Player[],
   teamCost: number[],
-  oppCost: number[]
+  oppCost: number[],
+  history: RotationHistory,
+  roundNumber: number
 ): PairingSolution {
   const pairings: [number, number, number, number][] = [
     [0, 1, 2, 3],
@@ -318,7 +359,15 @@ function solveOneCourt(
       oppCost[a1 * 4 + b1] +
       oppCost[a1 * 4 + b2] +
       oppCost[a2 * 4 + b1] +
-      oppCost[a2 * 4 + b2];
+      oppCost[a2 * 4 + b2] +
+      exactMatchupCost(
+        players[a1],
+        players[a2],
+        players[b1],
+        players[b2],
+        history,
+        roundNumber
+      );
     if (cost < bestCost) {
       bestCost = cost;
       bestIdx = i;
@@ -336,7 +385,9 @@ function solveOneCourt(
 function solveTwoCourts(
   players: Player[],
   teamCost: number[],
-  oppCost: number[]
+  oppCost: number[],
+  history: RotationHistory,
+  roundNumber: number
 ): PairingSolution {
   const N = 8;
   const subPairings: [number, number, number, number][] = [
@@ -382,7 +433,15 @@ function solveTwoCourts(
             oppCost[a1 * N + b1] +
             oppCost[a1 * N + b2] +
             oppCost[a2 * N + b1] +
-            oppCost[a2 * N + b2];
+            oppCost[a2 * N + b2] +
+            exactMatchupCost(
+              players[a1],
+              players[a2],
+              players[b1],
+              players[b2],
+              history,
+              roundNumber
+            );
           if (c < bestC1) {
             bestC1 = c;
             bestP1 = p;
@@ -408,7 +467,15 @@ function solveTwoCourts(
             oppCost[a1 * N + b1] +
             oppCost[a1 * N + b2] +
             oppCost[a2 * N + b1] +
-            oppCost[a2 * N + b2];
+            oppCost[a2 * N + b2] +
+            exactMatchupCost(
+              players[a1],
+              players[a2],
+              players[b1],
+              players[b2],
+              history,
+              roundNumber
+            );
           if (c < bestC2) {
             bestC2 = c;
             bestP2 = p;
@@ -446,7 +513,10 @@ function evalCourtCost(
   courtIndex: number,
   P: number,
   teamCost: number[],
-  oppCost: number[]
+  oppCost: number[],
+  players: Player[],
+  history: RotationHistory,
+  roundNumber: number
 ): number {
   const base = courtIndex * 4;
   const a1 = perm[base];
@@ -459,7 +529,15 @@ function evalCourtCost(
     oppCost[a1 * P + b1] +
     oppCost[a1 * P + b2] +
     oppCost[a2 * P + b1] +
-    oppCost[a2 * P + b2]
+    oppCost[a2 * P + b2] +
+    exactMatchupCost(
+      players[a1],
+      players[a2],
+      players[b1],
+      players[b2],
+      history,
+      roundNumber
+    )
   );
 }
 
@@ -479,12 +557,13 @@ function createDeterministicOrder(size: number, seedInput: number): number[] {
   return arr;
 }
 
-/** 3～4 片场（12/16人）：确定性多起点贪心 + 2-opt 交换局部搜索 */
+/** 3～6 片场：确定性多起点贪心 + 2-opt 交换局部搜索 */
 function solveMultiCourts(
   players: Player[],
   courtCount: number,
   teamCost: number[],
   oppCost: number[],
+  history: RotationHistory,
   roundNumber: number
 ): PairingSolution {
   const P = players.length;
@@ -548,9 +627,21 @@ function solveMultiCourts(
       perm.push(a1, a2, b1, b2);
     }
 
+    const courtCostOf = (courtIdx: number) =>
+      evalCourtCost(
+        perm,
+        courtIdx,
+        P,
+        teamCost,
+        oppCost,
+        players,
+        history,
+        roundNumber
+      );
+
     let totalCost = 0;
     for (let c = 0; c < courtCount; c++) {
-      totalCost += evalCourtCost(perm, c, P, teamCost, oppCost);
+      totalCost += courtCostOf(c);
     }
 
     // 阶段 3：2-opt 局部搜索（选手交换 + 跨场队伍交换）
@@ -569,9 +660,8 @@ function solveMultiCourts(
 
           const before =
             courtI === courtJ
-              ? evalCourtCost(perm, courtI, P, teamCost, oppCost)
-              : evalCourtCost(perm, courtI, P, teamCost, oppCost) +
-                evalCourtCost(perm, courtJ, P, teamCost, oppCost);
+              ? courtCostOf(courtI)
+              : courtCostOf(courtI) + courtCostOf(courtJ);
 
           const tmp = perm[i];
           perm[i] = perm[j];
@@ -579,9 +669,8 @@ function solveMultiCourts(
 
           const after =
             courtI === courtJ
-              ? evalCourtCost(perm, courtI, P, teamCost, oppCost)
-              : evalCourtCost(perm, courtI, P, teamCost, oppCost) +
-                evalCourtCost(perm, courtJ, P, teamCost, oppCost);
+              ? courtCostOf(courtI)
+              : courtCostOf(courtI) + courtCostOf(courtJ);
 
           if (after < before) {
             totalCost += after - before;
@@ -601,9 +690,7 @@ function solveMultiCourts(
           const c2 = t2 >> 1;
           if (c1 === c2) continue;
 
-          const before =
-            evalCourtCost(perm, c1, P, teamCost, oppCost) +
-            evalCourtCost(perm, c2, P, teamCost, oppCost);
+          const before = courtCostOf(c1) + courtCostOf(c2);
 
           const p1 = t1 * 2;
           const p2 = t2 * 2;
@@ -614,9 +701,7 @@ function solveMultiCourts(
           perm[p2] = a1;
           perm[p2 + 1] = a2;
 
-          const after =
-            evalCourtCost(perm, c1, P, teamCost, oppCost) +
-            evalCourtCost(perm, c2, P, teamCost, oppCost);
+          const after = courtCostOf(c1) + courtCostOf(c2);
 
           if (after < before) {
             totalCost += after - before;
@@ -669,12 +754,12 @@ function solveForPlayingGroup(
   }
 
   if (courtCount === 1) {
-    return solveOneCourt(playing, teamCost, oppCost);
+    return solveOneCourt(playing, teamCost, oppCost, history, roundNumber);
   }
   if (courtCount === 2) {
-    return solveTwoCourts(playing, teamCost, oppCost);
+    return solveTwoCourts(playing, teamCost, oppCost, history, roundNumber);
   }
-  return solveMultiCourts(playing, courtCount, teamCost, oppCost, roundNumber);
+  return solveMultiCourts(playing, courtCount, teamCost, oppCost, history, roundNumber);
 }
 
 function binomial(n: number, k: number): number {
